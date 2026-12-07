@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worksheet – Focus, Targets &amp; Preferences</title>
+  <link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="../index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#exercises">Workshop</a></li>
+          <li><a href="broken.html">Broken page</a></li>
+          <li><a href="../cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Audit worksheet</h1>
+    <p class="lede">
+      Audit the <a href="broken.html">broken page</a> by hand first, then with the “Show checks” panel.
+      Copy this checklist into your notes, or print the page.
+    </p>
+
+    <h2>Part 1: Focus (exercise 1)</h2>
+    <p>Mouse away. <kbd>Tab</kbd> to the end of the page, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back to the top.</p>
+    <ol>
+      <li>Which elements show no focus at all? Which show only a tiny change?</li>
+      <li>Which focus styles are cut off at the edges?</li>
+      <li>Going down: where does focus disappear behind something? What covers it?</li>
+      <li>Going up: where does focus disappear? What covers it?</li>
+      <li>Press the skip link, then the “accessibility information” link. Can you see where you landed?</li>
+      <li>Which of these fail 2.4.11 (entirely hidden) and which only fail 2.4.12 (partly hidden)?</li>
+    </ol>
+
+    <h2>Part 2: Target size (exercise 2)</h2>
+    <ol>
+      <li>List every target you think is smaller than 24 by 24 px.</li>
+      <li>Measure three of them in DevTools. Were you right?</li>
+      <li>For each small one: does a 24px circle on its centre touch a neighbour? (Passes by spacing or fails?)</li>
+      <li>Which small links are inside a sentence (inline exception)?</li>
+      <li>Turn on the target overlay. Anything you missed?</li>
+    </ol>
+
+    <h2>Part 3: Font size (exercise 3)</h2>
+    <ol>
+      <li>Set your default font size to Very large (or 24px) and reload. What changed on the broken page? On the fixed page?</li>
+      <li>On the fixed page, is any text cut off or overlapping?</li>
+      <li>Zoom to 200% instead. Why does the broken page look fine now?</li>
+      <li>Find the CSS that stops the broken page following your setting.</li>
+    </ol>
+
+    <h2>Part 4: Motion (exercise 4)</h2>
+    <ol>
+      <li>Turn reduced motion on and reload. List everything that still moves on the broken page.</li>
+      <li>Hover a film card, and click the “accessibility information” link. What moves?</li>
+      <li>Turn reduced motion off. Which things move for longer than 5 seconds? Can you pause them?</li>
+      <li>Compare with the fixed page, with reduced motion on and off.</li>
+    </ol>
+
+    <h2>Part 5: Fixes</h2>
+    <p>For each problem, write the fix as one line of CSS or HTML. Example:</p>
+    <pre><code>Problem: *:focus { outline: none; } removes every focus style
+Fix:     :focus-visible { outline: 3px solid #1d1630; outline-offset: 2px; }</code></pre>
+
+    <h2>Part 6: Compare</h2>
+    <p>
+      Open “Show checks” on the broken page and go through each tab. Then open the
+      <a href="fixed.html">fixed page</a> and check the <a href="answers.html">answers</a>.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../index.html#exercises">Back to the exercises</a></p>
+    </div>
+  </footer>
+</body>
+</html>

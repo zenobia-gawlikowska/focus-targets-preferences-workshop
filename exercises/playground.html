@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playground – Focus, Targets &amp; Preferences</title>
+  <link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="../index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#exercises">Workshop</a></li>
+          <li><a href="worksheet.html">Audit worksheet</a></li>
+          <li><a href="../cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page pg" tabindex="-1">
+    <h1>Playground: fix the broken page</h1>
+    <p class="lede">
+      Edit the page. The preview and the report update as you type. Most of what you need
+      to change is in the <code>&lt;style&gt;</code> block at the top. Fix it until the report is clean,
+      then Tab through the full-screen preview, with a large font size and with reduced motion.
+    </p>
+
+    <div class="pg-toolbar" role="group" aria-label="Playground controls">
+      <label for="pg-starter">Starter page</label>
+      <select id="pg-starter">
+        <option value="broken.html">Harbour Cinema</option>
+      </select>
+      <button type="button" class="button" id="pg-reset">Reset to broken version</button>
+      <button type="button" class="button" id="pg-download">Download my HTML</button>
+      <label class="pg-check"><input type="checkbox" id="pg-auto" checked> Update as I type</label>
+      <button type="button" class="button" id="pg-run">Update preview</button>
+    </div>
+
+    <div class="pg-grid">
+      <section class="pg-pane pg-code" aria-labelledby="pg-code-h">
+        <h2 id="pg-code-h">HTML</h2>
+        <label for="pg-editor" class="visually-hidden">HTML source of the page</label>
+        <textarea id="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off"
+          aria-describedby="pg-tab-hint"></textarea>
+        <p class="pg-hint">
+          <label class="pg-check"><input type="checkbox" id="pg-tab"> Tab key indents</label>
+          <span id="pg-tab-hint">Saved in this browser as you type. When “Tab key indents” is on, press <kbd>Esc</kbd> then <kbd>Tab</kbd> to leave the editor.</span>
+        </p>
+      </section>
+
+      <section class="pg-pane pg-preview" aria-labelledby="pg-preview-h">
+        <div class="pg-pane-head">
+          <h2 id="pg-preview-h">Preview</h2>
+          <!-- Kept out of the h2 so the heading's name stays just "Preview". -->
+          <button type="button" class="pg-full-open" id="pg-full-open">Full screen</button>
+        </div>
+        <iframe id="pg-frame" title="Preview of your page" sandbox="allow-same-origin"></iframe>
+        <p class="pg-hint">
+          Use <strong>Full screen</strong> to test the sticky header and the cookie banner at a real window size.
+          The preview follows your browser’s font size and reduced motion settings. Scripts don’t run in the
+          preview, so the cookie buttons don’t close the banner.
+        </p>
+      </section>
+
+      <section class="pg-pane pg-report" aria-labelledby="pg-report-h">
+        <h2 id="pg-report-h">Report <span class="pg-count" id="pg-count"></span></h2>
+        <p class="pg-live" id="pg-live">Live focus check: click in the preview, then press <kbd>Tab</kbd>.</p>
+        <p><button type="button" class="button" id="pg-stops">Check every tab stop</button></p>
+        <div id="pg-stops-out"></div>
+        <div id="pg-report-body"></div>
+      </section>
+    </div>
+
+    <p class="visually-hidden" role="status" id="pg-status"></p>
+
+    <!-- A modal dialog makes the rest of the playground inert, so a screen reader's
+         headings and landmarks lists contain only the page being edited. -->
+    <dialog class="pg-full" id="pg-full" aria-label="Your page, full screen">
+      <div class="pg-full-bar">
+        <span>Full-screen preview · press <kbd>Esc</kbd> to go back to the editor</span>
+        <button type="button" class="button" id="pg-full-close">Close full screen</button>
+      </div>
+      <iframe id="pg-full-frame" title="Your page" sandbox="allow-same-origin"></iframe>
+    </dialog>
+
+    <div class="callout">
+      <p>
+        The report uses the same checks as the “Show checks” button. It approximates what a person
+        sees and doesn’t catch everything: a clean report is not the finish line. Change your font
+        size and reduced motion settings and check again.
+        When you’re done, compare with the <a href="answers.html">answers</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Workshop material on focus, target size and user preferences.
+        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script>window.FTP_NO_UI = true;</script>
+  <script src="../assets/inspector.js?v=1"></script>
+  <script src="../assets/playground.js?v=1"></script>
+</body>
+</html>

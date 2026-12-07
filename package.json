@@ -1,0 +1,16 @@
+{
+  "name": "focus-targets-preferences-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hands-on workshop: visible and unobscured keyboard focus (WCAG 2.4.7, 2.4.11), target size (2.5.8), and respecting the user's font size and reduced motion settings.",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "playwright test",
+    "test:broken": "PAGE=exercises/broken.html playwright test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.61.1"
+  }
+}

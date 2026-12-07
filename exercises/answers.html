@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Answers – Focus, Targets &amp; Preferences</title>
+  <link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="../index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../index.html#exercises">Workshop</a></li>
+          <li><a href="broken.html">Broken page</a></li>
+          <li><a href="fixed.html">Fixed page</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Answers: what’s wrong with the broken page</h1>
+    <p class="lede">Try the <a href="worksheet.html">worksheet</a> first. Then compare your list with this one.</p>
+
+    <h2>Focus</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Problem</th><th scope="col">Criterion</th><th scope="col">What the user sees</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>*:focus { outline: none; }</code></td><td>2.4.7 fail</td><td>Nothing, on almost every link, button and the search field.</td><td><code>:focus-visible { outline: 3px solid …; outline-offset: 2px; }</code></td></tr>
+          <tr><td>Day buttons: <code>.day:focus { background: #f4f4f4 }</code></td><td>2.4.7 (weak)</td><td>A change of 1.1:1 against white. Practically invisible.</td><td>Use the shared outline. A colour-only change needs at least 3:1 to be noticeable (2.4.13, AAA).</td></tr>
+          <tr><td>Heart buttons: outline inside <code>.poster { overflow: hidden }</code>, 4px from the edge</td><td>2.4.7 (partly)</td><td>Only two sides of the ring.</td><td>Move the button further in (<code>top: .5rem</code>), or use a negative <code>outline-offset</code>.</td></tr>
+          <tr><td>Dark outline on the dark header and footer (once you add one)</td><td>2.4.7</td><td>The ring disappears into the background.</td><td><code>.cin-top :focus-visible { outline-color: #f2b632 }</code></td></tr>
+          <tr><td>Sticky header, no <code>scroll-padding</code></td><td>2.4.11 fail</td><td>On <kbd>Shift</kbd>+<kbd>Tab</kbd>, the day buttons and heart buttons scroll in underneath the header. The skip link and “accessibility information” link land under it too.</td><td><code>html { scroll-padding-top: 6rem }</code>, and only make it sticky when there’s room: <code>@media (min-height: 40em)</code>.</td></tr>
+          <tr><td>Fixed, non-modal cookie banner at the bottom</td><td>2.4.11 fail</td><td>On <kbd>Tab</kbd>, links near the bottom of the window (a film title, the info links) are completely behind it.</td><td>Put it in the page flow at the top, or make it a modal dialog that takes focus. <code>scroll-padding-bottom</code> works only if you know its height, which changes with text size.</td></tr>
+          <tr><td>Floating “Chat with us” button</td><td>2.4.12 (AAA) only</td><td>Covers part of a link now and then.</td><td>Passes AA. <code>scroll-padding-bottom: 5rem</code> on the fixed page keeps focus clear of it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Target size</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Target</th><th scope="col">Size</th><th scope="col">Result</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Pagination ‹ 1 2 3 ›</td><td>about 13 × 17, 4px apart</td><td>Fails: too small and too close</td><td><code>min-width</code> and <code>min-height: 2.75rem</code></td></tr>
+          <tr><td>Footer social icons</td><td>20 × 20, 2px apart</td><td>Fails: the 24px circles overlap</td><td>2.75rem squares, <code>gap: .5rem</code></td></tr>
+          <tr><td>Cookie close “×”</td><td>16 × 16, 2px from “Only necessary”</td><td>Fails</td><td>2.75rem square</td></tr>
+          <tr><td>Heart buttons</td><td>20 × 20</td><td>Passes by spacing: nothing else within 12px of the centre</td><td>Passes, but 2rem is kinder. Small icons are hard for everyone to hit.</td></tr>
+          <tr><td>Day buttons</td><td>about 60 × 22, 2px apart</td><td>Passes by spacing: their centres are far apart, even though they look cramped</td><td>Make them taller anyway: <code>min-height: 2.75rem</code></td></tr>
+          <tr><td>Header and footer text links</td><td>18–22px high</td><td>Pass by spacing</td><td>A little vertical padding</td></tr>
+          <tr><td>“accessibility information”, “four bike racks”, “access guide”</td><td>18px high</td><td>Inline exception: links in a sentence</td><td>None needed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Spacing only cares about the centre of each target. That’s why the pills pass and the pagination doesn’t.</p>
+
+    <h2>Font size</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Problem</th><th scope="col">What happens</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>html { font-size: 16px }</code> and every font size in px</td><td>Text stays 16px whatever the user chose. Zoom still works, because zoom scales px too. That’s why 1.4.4 is still met, and why this is easy to miss.</td><td>No font size on <code>html</code>. Every size in rem.</td></tr>
+          <tr><td>Fixed heights with <code>overflow: hidden</code>: header, slide text, film titles, showtimes, cookie text</td><td>Invisible until the text can grow. Change the units first and it all gets cut off: the header loses its search field, titles lose their second line.</td><td><code>min-height</code> and padding instead of <code>height</code>. No <code>overflow: hidden</code> on text.</td></tr>
+          <tr><td>Three columns until 760px</td><td>At 32px text, three columns of cramped cards.</td><td><code>repeat(auto-fill, minmax(min(16rem, 100%), 1fr))</code>, or breakpoints in em.</td></tr>
+          <tr><td>Sticky header</td><td>With big text it takes a large slice of the window and covers more.</td><td>Sticky only above <code>min-height: 40em</code>. em follows the user’s font size.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Motion</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Problem</th><th scope="col">Criterion</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Autoplaying slideshow with a slow zoom, no pause</td><td>2.2.2 fail (for everyone), and ignores reduced motion</td><td>Still by default, animate inside <code>@media (prefers-reduced-motion: no-preference)</code>, plus a “Pause animations” control.</td></tr>
+          <tr><td>Scrolling ticker, no pause</td><td>2.2.2 fail, ignores reduced motion</td><td>Same. Without motion, show the list wrapped, not cut off.</td></tr>
+          <tr><td>Cards scale and tilt on hover and focus, posters zoom</td><td>2.3.3 (AAA)</td><td>A small lift, only for <code>no-preference</code> and <code>(hover: hover)</code>.</td></tr>
+          <tr><td><code>html { scroll-behavior: smooth }</code> for everyone</td><td>Good practice</td><td>Move it inside <code>no-preference</code>.</td></tr>
+          <tr><td>No <code>prefers-reduced-motion</code> rules at all</td><td>Ignores the user’s setting</td><td>Write motion as an extra, inside <code>no-preference</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>The fixed page</h2>
+    <p>
+      Open <a href="fixed.html">fixed.html</a> and compare its <code>&lt;style&gt;</code> block with the broken one.
+      The comments explain each choice. The HTML differs in only two places: the cookie banner moved to the top,
+      and the slideshow has a pause control.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../index.html#exercises">Back to the exercises</a></p>
+    </div>
+  </footer>
+</body>
+</html>

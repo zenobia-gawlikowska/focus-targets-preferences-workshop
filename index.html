@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus, Targets &amp; Preferences – workshop</title>
+  <meta name="description" content="Hands-on workshop: keep keyboard focus visible and unobscured (WCAG 2.4.7, 2.4.11), make targets big enough (2.5.8), and respect the user's font size and reduced motion settings.">
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#focus">Focus</a></li>
+          <li><a href="#targets">Target size</a></li>
+          <li><a href="#font-size">Font size</a></li>
+          <li><a href="#motion">Reduced motion</a></li>
+          <li><a href="#exercises">Exercises</a></li>
+          <li><a href="exercises/playground.html">Playground</a></li>
+          <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Focus, targets and user preferences</h1>
+    <p class="lede">
+      Four things that decide whether people can use a page the way they set up their device:
+      seeing where keyboard focus is, hitting what they aim for, reading text at the size they chose,
+      and not being made ill by things that move.
+    </p>
+
+    <section aria-labelledby="who">
+      <h2 id="who">Who this is for</h2>
+      <ul class="stats">
+        <li><strong>Tab</strong> Keyboard and switch users, and anyone using a screen magnifier, need to see where focus is. If it’s missing or hidden behind a sticky header, they’re lost.</li>
+        <li><strong>24px</strong> People with tremors, limited dexterity or big fingers on small screens miss tiny targets, or hit the one next to them.</li>
+        <li><strong>Aa</strong> Many people with low vision set a larger default font size instead of zooming. Pages that size text in px ignore that setting.</li>
+        <li><strong>~35%</strong> of US adults aged 40 and over have had some vestibular dysfunction (<a href="https://vestibular.org/article/what-is-vestibular/about-vestibular-disorders/">Vestibular Disorders Association</a>). Movement on screen can cause dizziness, nausea and migraines.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="learn">
+      <h2 id="learn">What you will learn</h2>
+      <ul>
+        <li>How to test and build for <strong>2.4.11 Focus Not Obscured</strong> and <strong>2.4.7 Focus Visible</strong></li>
+        <li>How to test and build for <strong>2.5.8 Target Size (Minimum)</strong>, including its exceptions</li>
+        <li>How to make a page follow the user’s <strong>font size</strong> setting</li>
+        <li>How to respect <strong>prefers-reduced-motion</strong>, and when motion needs a pause button anyway</li>
+        <li>Hands-on: audit a broken cinema page, fix it in the playground, and run automated tests on your fix</li>
+      </ul>
+      <div class="callout">
+        <p><strong>Before the session:</strong></p>
+        <ul>
+          <li>Bring a laptop with Chrome, Edge or Firefox. Safari works too, but turn on keyboard navigation first (see the <a href="cheatsheet.html">cheat sheet</a>).</li>
+          <li>Check you can change your browser’s default font size and turn on reduced motion. Work laptop locked down? DevTools emulation works too. The <a href="cheatsheet.html">cheat sheet</a> has the steps for every system.</li>
+          <li>Optional, for exercise 6: Node.js 18 or later, to run the Playwright tests.</li>
+        </ul>
+      </div>
+
+      <h3>Your settings right now</h3>
+      <p>This box updates live. Use it to check your setup before the exercises.</p>
+      <ul class="pg-summary" id="prefs-now" aria-live="polite">
+        <li>Reduced motion: <strong data-pref="motion">checking…</strong></li>
+        <li>Default font size: <strong data-pref="font">checking…</strong></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="focus">
+      <h2 id="focus">Focus: visible, and not hidden</h2>
+      <p>
+        Two criteria work together. A focus indicator has to exist, and the thing that has focus
+        mustn’t be covered by something else on the page.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <caption>The focus criteria in WCAG 2.2</caption>
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it asks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2.4.7 Focus Visible</th><td>AA</td><td>Anything you can reach with the keyboard shows where focus is.</td></tr>
+            <tr><th scope="row"><strong>2.4.11 Focus Not Obscured (Minimum)</strong></th><td>AA, new in 2.2</td><td>When something gets focus, it is <em>not entirely hidden</em> by content the author added: sticky headers and footers, cookie banners, chat buttons.</td></tr>
+            <tr><th scope="row">2.4.12 Focus Not Obscured (Enhanced)</th><td>AAA</td><td>No part of it is hidden.</td></tr>
+            <tr><th scope="row">2.4.13 Focus Appearance</th><td>AAA</td><td>The indicator is big enough (at least a 2px perimeter) and has 3:1 contrast between focused and unfocused states.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p>
+          <strong>Watch the numbers.</strong> In WCAG 2.2 drafts, 2.4.11 was “Focus Appearance (Minimum)”.
+          That criterion was dropped before the final version, and the number went to Focus Not Obscured.
+          Older articles and some tools still use the old numbering.
+        </p>
+      </div>
+
+      <h3>What breaks it</h3>
+      <ul>
+        <li><code>*:focus { outline: none }</code> or <code>outline: 0</code> with nothing in its place.</li>
+        <li>A focus style that only changes the background by a shade nobody can see.</li>
+        <li>An outline cut off by <code>overflow: hidden</code> on a parent (cards, image wrappers, carousels).</li>
+        <li>A dark outline on a dark header, or a light one on a light page.</li>
+        <li>A <code>position: sticky</code> header: press <kbd>Shift</kbd>+<kbd>Tab</kbd> going up the page and the browser scrolls focus right underneath it. Skip links and in-page links do the same.</li>
+        <li>A fixed cookie banner or bottom bar: going down with <kbd>Tab</kbd>, focus lands behind it.</li>
+      </ul>
+      <p>
+        Only <em>entirely</em> hidden fails 2.4.11. A chat button covering part of a link passes AA (and fails AAA 2.4.12).
+        Content the user opened themselves, like a menu, doesn’t count if they can close it without moving focus.
+      </p>
+
+      <h3>How to build it</h3>
+      <div class="two-col">
+        <div>
+          <h4>One focus style for everything</h4>
+<pre><code>:focus-visible {
+  outline: 3px solid #1d1630;
+  outline-offset: 2px;
+}
+/* Light on dark areas */
+.site-header :focus-visible {
+  outline-color: #f2b632;
+}</code></pre>
+        </div>
+        <div>
+          <h4>Keep focus out from under sticky things</h4>
+<pre><code>html {
+  /* Header height, in rem so it
+     grows with the text */
+  scroll-padding-top: 6rem;
+  scroll-padding-bottom: 5rem;
+}</code></pre>
+        </div>
+      </div>
+      <ul>
+        <li>Use <code>:focus-visible</code>, not <code>:focus</code>, so mouse users don’t see rings on click and keyboard users always do.</li>
+        <li>Never remove the outline unless the same rule adds something at least as visible.</li>
+        <li><code>scroll-padding</code> also fixes skip links and in-page links.</li>
+        <li>Put cookie banners in the page flow (top of the page), or make them a real modal dialog that takes focus. Don’t leave a fixed, non-modal banner over the content.</li>
+        <li>Consider making the header sticky only when there’s room: <code>@media (min-height: 40em) { position: sticky }</code>. With large text or a short window, it just scrolls away.</li>
+      </ul>
+
+      <h3>How to test it</h3>
+      <ol>
+        <li><strong>Put the mouse away.</strong> Press <kbd>Tab</kbd> through the whole page, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back up. At every stop, ask: can I see where I am? Is it under something?</li>
+        <li><strong>Try the skip link and in-page links.</strong> Does the target land under the sticky header?</li>
+        <li><strong>Try it at 200% zoom and with a large font size.</strong> Sticky headers get taller and cover more.</li>
+        <li><strong>Use the checks panel</strong> from this workshop (below): its live mode shows a note next to each focused element.</li>
+        <li><strong>Automate the regressions.</strong> axe doesn’t test 2.4.11. The Playwright test in <code>tests/focus.spec.ts</code> presses Tab and checks each stop.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="targets">
+      <h2 id="targets">Target size <span class="sc">2.5.8 · AA</span></h2>
+      <p>
+        Anything you click or tap needs to be at least <strong>24 by 24 CSS pixels</strong>, unless one of the exceptions applies.
+        2.5.5 Target Size (Enhanced, AAA) asks for 44 by 44.
+      </p>
+
+      <h3>The exceptions</h3>
+      <dl>
+        <dt><strong>Spacing</strong></dt>
+        <dd>Smaller targets are fine if a 24px circle centred on each one doesn’t touch another target, or another small target’s circle. In practice: small, but with lots of room around it.</dd>
+        <dt><strong>Equivalent</strong></dt>
+        <dd>The same thing can be done with another control on the same page that is big enough.</dd>
+        <dt><strong>Inline</strong></dt>
+        <dd>Links inside a sentence or paragraph. Line height limits them, so they don’t have to be 24px.</dd>
+        <dt><strong>User agent control</strong></dt>
+        <dd>The browser draws it and you haven’t restyled it (for example a default date input).</dd>
+        <dt><strong>Essential</strong></dt>
+        <dd>The size or position is the information, like pins on a map.</dd>
+      </dl>
+
+      <h3>What breaks it</h3>
+      <ul>
+        <li>Icon-only buttons (close, favourite, share) sized to the icon: 16px.</li>
+        <li>Pagination numbers, tag chips and filter pills packed close together.</li>
+        <li>Social icons in a footer with 2px between them.</li>
+        <li><code>height</code> set on a button to make it “compact”.</li>
+      </ul>
+
+      <h3>How to build it</h3>
+      <div class="two-col">
+        <div>
+          <h4>Give controls a minimum size</h4>
+<pre><code>.icon-button {
+  min-width: 2.75rem;   /* 44px */
+  min-height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+}</code></pre>
+        </div>
+        <div>
+          <h4>Bigger hit area, same look</h4>
+<pre><code>.close { position: relative; }
+.close::after {
+  content: "";
+  position: absolute;
+  inset: -6px;   /* grows the clickable area */
+}</code></pre>
+        </div>
+      </div>
+      <ul>
+        <li>Use padding and <code>min-height</code>, not <code>height</code>.</li>
+        <li>24px is the minimum, not the goal. For touch, aim for 44px.</li>
+        <li>Grow the hit area into empty space only: an expanded area that overlaps another target makes things worse.</li>
+      </ul>
+
+      <h3>How to test it</h3>
+      <ol>
+        <li><strong>Look for small things</strong>: icons, close buttons, pagination, chips, footer icons.</li>
+        <li><strong>Measure</strong>: hover the element in DevTools (Elements panel). The tooltip shows its size. Or turn on the target overlay in the checks panel.</li>
+        <li><strong>For anything under 24px</strong>, check the spacing: imagine a 24px circle on its centre. Does it touch a neighbour?</li>
+        <li><strong>Automate</strong>: axe’s <code>target-size</code> rule (tag <code>wcag22aa</code>) checks size and spacing. See <code>tests/target-size.spec.ts</code>.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="font-size">
+      <h2 id="font-size">User preference: font size</h2>
+      <p>
+        Browsers have two ways to make text bigger. <strong>Zoom</strong> (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>+</kbd>) scales the
+        whole page, and works almost everywhere. <strong>The default font size setting</strong> changes the size of
+        <code>1rem</code>, and only works if the page lets it. People who set it once want every site to follow it,
+        without zooming each one.
+      </p>
+      <div class="callout">
+        <p>
+          <strong>What WCAG says.</strong> 1.4.4 Resize Text (AA) asks that text can go to 200% without losing content.
+          Zoom usually covers that. Ignoring the font size setting isn’t a WCAG failure on its own, but it ignores a user’s choice
+          and can hide bugs that zoom doesn’t show. When text grows but its boxes don’t, text gets cut off.
+          Related: 1.4.10 Reflow and 1.4.12 Text Spacing.
+        </p>
+      </div>
+
+      <h3>What breaks it</h3>
+      <ul>
+        <li><code>html { font-size: 16px }</code> (or 62.5%-then-px tricks that end in px): every <code>rem</code> is now fixed.</li>
+        <li>Font sizes in <code>px</code> on components.</li>
+        <li>Fixed <code>height</code> plus <code>overflow: hidden</code> on anything with text: it looks fine until the text grows.</li>
+        <li>Breakpoints in <code>px</code>: the layout keeps three columns while the text inside doubles.</li>
+      </ul>
+
+      <h3>How to build it</h3>
+      <div class="two-col">
+        <div>
+          <h4>Don’t</h4>
+<pre><code>html { font-size: 16px; }
+.button {
+  font-size: 14px;
+  height: 32px;
+  overflow: hidden;
+}
+@media (max-width: 760px) { … }</code></pre>
+        </div>
+        <div>
+          <h4>Do</h4>
+<pre><code>/* no font-size on html */
+.button {
+  font-size: 0.875rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+}
+@media (max-width: 47.5em) { … }</code></pre>
+        </div>
+      </div>
+      <p>Fixing the units first often <em>reveals</em> the clipped text: the fixed heights were hidden while the text couldn’t grow. Fix both.</p>
+
+      <h3>How to test it</h3>
+      <ol>
+        <li><strong>Chrome / Edge:</strong> Settings → Appearance → Font size → <em>Very large</em>. <strong>Firefox:</strong> Settings → General → Fonts → Size → 24 or more.</li>
+        <li><strong>Reload the page.</strong> Does the text grow? Is anything cut off or overlapping?</li>
+        <li><strong>Then try zoom at 200%</strong> and a narrow window (320 CSS px) for reflow.</li>
+        <li><strong>Automate</strong>: Chromium can change the default font size in tests. See <code>tests/font-size.spec.ts</code>.</li>
+      </ol>
+      <p>Remember to put your font size back afterwards.</p>
+    </section>
+
+    <section aria-labelledby="motion">
+      <h2 id="motion">User preference: reduced motion</h2>
+      <p>
+        Every major operating system has a “reduce motion” setting, and browsers pass it to CSS and JavaScript as
+        <code>prefers-reduced-motion: reduce</code>. Respect it: when a user asks for less motion, remove
+        anything that slides, zooms, spins, parallaxes or autoplays, or swap it for a simple fade.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <caption>Motion in WCAG</caption>
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it asks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2.2.2 Pause, Stop, Hide</th><td>A</td><td>Anything that moves automatically for more than 5 seconds can be paused, stopped or hidden. This applies <em>whatever the user’s setting</em>.</td></tr>
+            <tr><th scope="row">2.3.1 Three Flashes or Below Threshold</th><td>A</td><td>Nothing flashes more than three times a second.</td></tr>
+            <tr><th scope="row">2.3.3 Animation from Interactions</th><td>AAA</td><td>Motion triggered by the user (hover, scroll, click) can be turned off. <code>prefers-reduced-motion</code> is the usual way.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What breaks it</h3>
+      <ul>
+        <li>Autoplaying carousels and slow “Ken Burns” zooms, with no pause button.</li>
+        <li>Scrolling tickers and marquees.</li>
+        <li>Cards that scale and rotate on hover, parallax backgrounds, scroll-triggered slide-ins.</li>
+        <li><code>scroll-behavior: smooth</code> on the whole page.</li>
+      </ul>
+
+      <h3>How to build it</h3>
+      <div class="two-col">
+        <div>
+          <h4>Motion as an extra (CSS)</h4>
+<pre><code>/* Still by default... */
+.ticker-track { flex-wrap: wrap; }
+
+/* ...moving only if nobody asked otherwise */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .ticker-track {
+    animation: ticker 30s linear infinite;
+  }
+}</code></pre>
+        </div>
+        <div>
+          <h4>In JavaScript</h4>
+<pre><code>const rm = matchMedia(
+  "(prefers-reduced-motion: reduce)");
+
+function setup() {
+  carousel.autoplay = !rm.matches;
+}
+setup();
+// Users can change it while the page is open
+rm.addEventListener("change", setup);</code></pre>
+        </div>
+      </div>
+      <ul>
+        <li>Writing the motion inside <code>no-preference</code> is safer than removing it inside <code>reduce</code>: you can’t forget a rule.</li>
+        <li>“Reduce” doesn’t always mean “none”. A short fade or a progress spinner is usually fine.</li>
+        <li>Even with motion allowed, autoplaying content needs a pause control (2.2.2). A real checkbox or a button with <code>aria-pressed</code> works.</li>
+        <li>Video: no <code>autoplay</code> under reduced motion, and always give controls.</li>
+      </ul>
+
+      <h3>How to test it</h3>
+      <ol>
+        <li><strong>Turn reduced motion on</strong> in your OS, or emulate it in DevTools (steps for <a href="cheatsheet.html#reduced-motion">macOS, Windows, iOS, Android and every browser</a>).</li>
+        <li><strong>Reload</strong> and look for anything that still slides, zooms, scrolls on its own or animates on hover.</li>
+        <li><strong>Turn it off again</strong> and find the pause control for everything that moves longer than 5 seconds.</li>
+        <li><strong>Automate</strong>: Playwright can emulate <code>reducedMotion: "reduce"</code>, and <code>document.getAnimations()</code> lists what’s still running. See <code>tests/reduced-motion.spec.ts</code>.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="check">
+      <h2 id="check">The checks panel</h2>
+      <p>
+        Drag this link to your bookmarks bar, then click it on any page. It has four tabs:
+      </p>
+      <ul>
+        <li><strong>Focus:</strong> a live note next to each element you Tab to (focus style found? covered by something?), a check of every tab stop, and CSS rules that remove the outline.</li>
+        <li><strong>Targets:</strong> an overlay with every target that is too small, passes by spacing, or is an inline link.</li>
+        <li><strong>Text size:</strong> whether the page follows your default font size, clipped text, px font sizes and fixed heights.</li>
+        <li><strong>Motion:</strong> what is animating now, whether there’s a pause control, and whether the CSS has any reduced-motion rules.</li>
+      </ul>
+      <p>
+        <a class="button" id="bookmarklet" href="javascript:(function(){var s=document.createElement('script');s.src='https://zenobia-gawlikowska.github.io/focus-targets-preferences-workshop/assets/inspector.js?'+Date.now();document.body.appendChild(s);})();">Focus &amp; targets checks</a>
+      </p>
+      <p>
+        Some sites block outside scripts. If the bookmarklet does nothing, open DevTools,
+        go to the Console and paste the contents of
+        <a href="assets/inspector.js?v=1"><code>assets/inspector.js</code></a>.
+      </p>
+      <div class="callout good">
+        <p><strong>It’s a teaching aid.</strong> It approximates what a person sees. Your own <kbd>Tab</kbd> key and eyes are the real test.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="exercises">
+      <h2 id="exercises">Hands-on exercises</h2>
+      <p>
+        The <a href="exercises/broken.html">broken cinema page</a> and the <a href="exercises/fixed.html">fixed one</a>
+        use the same HTML. Almost everything that differs is in one <code>&lt;style&gt;</code> block at the top of each file.
+        Use the <a href="exercises/worksheet.html">worksheet</a> to take notes.
+      </p>
+      <p>
+        <a class="button" href="exercises/worksheet.html">Open the worksheet</a>
+        <a class="button" href="exercises/playground.html">Open the playground</a>
+      </p>
+      <ul class="cards">
+        <li>
+          <h3>Exercise 1: Find your focus</h3>
+          <p>
+            Open the <a href="exercises/broken.html">broken page</a>. Put the mouse away. <kbd>Tab</kbd> to the end of the
+            page, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back to the top. Write down every stop where you couldn’t see
+            focus, saw only part of it, or it was under something. Then use the skip link and the
+            “accessibility information” link.
+          </p>
+          <p>Then switch on “Show checks” → Focus → live check, and do it again. Did it find the same things?</p>
+        </li>
+        <li>
+          <h3>Exercise 2: Measure the targets</h3>
+          <p>
+            On the broken page, find every target you think is too small. Measure three of them in DevTools.
+            Then turn on the target overlay. Which ones pass by spacing, and which inline links are exceptions?
+          </p>
+        </li>
+        <li>
+          <h3>Exercise 3: Make the text bigger</h3>
+          <p>
+            Set your browser’s default font size to <em>Very large</em> (or 24px) and reload both pages.
+            On the broken page, what stays the same size? On the fixed page, does anything break?
+          </p>
+          <p>Bonus: zoom to 200% on both. Why does zoom “work” on the broken page?</p>
+        </li>
+        <li>
+          <h3>Exercise 4: Reduce motion</h3>
+          <p>
+            Turn reduced motion on (OS setting or DevTools emulation) and reload both pages. List everything that still moves on the
+            broken page. Then turn it off: can you stop the slideshow and the ticker on each page?
+          </p>
+        </li>
+        <li>
+          <h3>Exercise 5: Fix it in the playground</h3>
+          <p>
+            Open the <a href="exercises/playground.html">playground</a>: the broken page in an editor with a live preview and report.
+            Fix the <code>&lt;style&gt;</code> block until the report is clean, then Tab through the full-screen preview.
+            Fix the units first and watch what happens to the fixed heights.
+          </p>
+        </li>
+        <li>
+          <h3>Exercise 6: Test it automatically</h3>
+          <p>
+            Download your fixed page from the playground and run the Playwright tests against it
+            (see the <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop#run-the-tests">README</a>).
+            Then run them against <code>broken.html</code> and read the failures.
+          </p>
+        </li>
+        <li>
+          <h3>Exercise 7: Audit your own work</h3>
+          <p>
+            Pick a page from a product you work on. Tab through it, run the checks panel, and try it with a large font size
+            and reduced motion. Note one quick fix you can make this week.
+          </p>
+        </li>
+      </ul>
+      <p>When you’re done, compare with the <a href="exercises/answers.html">answers</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Workshop material on focus, target size and user preferences.
+        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
+        See also: <a href="https://zenobia-gawlikowska.github.io/headings-and-landmarks-workshop/">Headings &amp; Landmarks workshop</a>.
+      </p>
+    </div>
+  </footer>
+  <script src="assets/prefs.js?v=1"></script>
+</body>
+</html>
