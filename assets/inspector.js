@@ -548,7 +548,7 @@
   // Public API (used by the playground and the Playwright tests).
   window.ftpCheck = {
     focusables: focusables, snapshot: snapshot, checkFocus: checkFocus, checkAllStops: checkAllStops,
-    liveFocus: liveFocus, targets: targets, fonts: fonts, motion: motion, sheetFacts: sheetFacts,
+    liveFocus: liveFocus, targets: targets, fonts: fonts, clippedText: clippedText, motion: motion, sheetFacts: sheetFacts,
     describe: describe, where: where
   };
   if (window.FTP_NO_UI) return;

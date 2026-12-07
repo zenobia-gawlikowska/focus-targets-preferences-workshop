@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Target size – Focus, Targets &amp; Preferences</title>
+  <meta name="description" content="Interactive lab: WCAG 2.5.8 Target Size (Minimum), the 24px circle spacing exception, and how to make hit areas bigger.">
+  <link rel="stylesheet" href="assets/style.css?v=2">
+  <style>
+    .ts-stage { position: relative; overflow-x: auto; background: #fbfaf7; border: 1px solid var(--border); border-radius: var(--radius); padding: 7rem 1.5rem; display: flex; justify-content: center; align-items: center; min-height: 10rem; color-scheme: light; overflow: hidden; }
+    .ts-row { display: flex; align-items: center; }
+    .ts-target { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; flex: none; background: #1f5fa8; color: #fff; font: 700 0.7rem/1 system-ui, sans-serif; cursor: pointer; }
+    .ts-target.big { background: #2e5d3a; padding: 0 0.9rem; }
+    .ts-target svg { width: 70%; height: 70%; fill: currentColor; }
+    .ts-target:focus-visible { outline: 3px solid #1d1630; outline-offset: 2px; }
+    .ts-target.expanded::after { content: ""; position: absolute; inset: calc(var(--grow) * -1); }
+    .ts-overlay { position: absolute; inset: 0; pointer-events: none; }
+    .ts-overlay .circle { position: absolute; border-radius: 50%; border: 2px dashed; box-sizing: border-box; }
+    .ts-overlay .hit { position: absolute; border: 1.5px dotted #5f6b7a; box-sizing: border-box; }
+    .ts-overlay .tag { position: absolute; transform: translate(-50%, 0); font: 700 13px/1.2 system-ui, sans-serif; padding: 1px 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
+    .ts-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.9rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+    .ts-legend li::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: -0.1rem; border: 2px dashed var(--c); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="focus.html">Focus outlines</a></li>
+          <li><a href="target-size.html" aria-current="page">Target size</a></li>
+          <li><a href="font-size.html">Font size</a></li>
+          <li><a href="motion.html">Reduced motion</a></li>
+          <li><a href="index.html#exercises">Exercises</a></li>
+          <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Target size: big enough, or far enough apart</h1>
+    <p class="lede">
+      People with tremors, limited dexterity, or just a phone on a bumpy tram miss small targets,
+      or hit the one next to them. WCAG 2.2 sets a minimum, and it’s more forgiving than you might think.
+    </p>
+
+    <section aria-labelledby="rule">
+      <h2 id="rule">The rule <span class="sc">2.5.8 · AA</span></h2>
+      <p>
+        Anything you click or tap is at least <strong>24 by 24 CSS pixels</strong>, unless an exception applies.
+        2.5.5 Target Size (Enhanced, AAA) asks for 44 by 44, which is also what Apple and Google recommend for touch.
+      </p>
+      <h3>The exceptions</h3>
+      <dl>
+        <dt><strong>Spacing</strong></dt>
+        <dd>Smaller targets pass if a 24px circle centred on each one doesn’t touch another target, or another small target’s circle. The lab below draws those circles.</dd>
+        <dt><strong>Equivalent</strong></dt>
+        <dd>The same thing can be done with another control on the same page that is big enough.</dd>
+        <dt><strong>Inline</strong></dt>
+        <dd>Links inside a sentence or paragraph. Line height limits them, so they don’t have to be 24px tall.</dd>
+        <dt><strong>User agent control</strong></dt>
+        <dd>The browser draws it and you haven’t restyled it, like a default checkbox or date input.</dd>
+        <dt><strong>Essential</strong></dt>
+        <dd>The size or position is the information, like pins on a map.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="lab-h">
+      <h2 id="lab-h">The spacing lab</h2>
+      <p>Change the size and the gap, and see which targets pass. The preview is drawn <strong>3× bigger</strong> than real size so everyone can see it; the numbers are real CSS pixels. Dashed circles are 24px across, centred on each target that’s smaller than 24 by 24.</p>
+
+      <div class="lab">
+        <form class="lab-panel lab-controls" id="ts-form" aria-labelledby="ts-controls-h">
+          <h3 id="ts-controls-h">Settings</h3>
+          <fieldset>
+            <legend>Start from</legend>
+            <div class="lab-presets" id="ts-presets"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Targets</legend>
+            <div class="lab-row"><label for="ts-w">Width</label><input type="range" id="ts-w" min="8" max="56" value="16"><output id="ts-w-out" for="ts-w"></output></div>
+            <div class="lab-row"><label for="ts-h">Height</label><input type="range" id="ts-h" min="8" max="56" value="16"><output id="ts-h-out" for="ts-h"></output></div>
+            <div class="lab-row"><label for="ts-gap">Gap</label><input type="range" id="ts-gap" min="0" max="32" value="4"><output id="ts-gap-out" for="ts-gap"></output></div>
+            <div class="lab-row"><label for="ts-n">How many</label><input type="range" id="ts-n" min="1" max="6" value="4"><output id="ts-n-out" for="ts-n"></output></div>
+            <label class="lab-check"><input type="checkbox" id="ts-big"> A big button right next to them</label>
+          </fieldset>
+          <fieldset>
+            <legend>Bigger hit area, same look</legend>
+            <label class="lab-check"><input type="checkbox" id="ts-expand"> Grow the clickable area with <code>::after</code></label>
+            <div class="lab-row"><label for="ts-grow">Grow by</label><input type="range" id="ts-grow" min="1" max="16" value="4"><output id="ts-grow-out" for="ts-grow"></output></div>
+          </fieldset>
+        </form>
+
+        <div class="lab-panel">
+          <h3>Preview</h3>
+          <div class="ts-stage" id="ts-stage">
+            <div class="ts-row" id="ts-row"></div>
+            <div class="ts-overlay" id="ts-overlay" aria-hidden="true"></div>
+          </div>
+          <ul class="ts-legend">
+            <li style="--c:#2e7d32">passes</li>
+            <li style="--c:#c98a00">smaller, passes by spacing</li>
+            <li style="--c:#b3261e">fails</li>
+          </ul>
+          <h4 id="ts-results-h">Results</h4>
+          <ul class="verdicts" id="ts-results" aria-labelledby="ts-results-h" aria-live="polite"></ul>
+          <h4>Your CSS</h4>
+          <div class="code-box">
+            <pre><code id="ts-code"></code></pre>
+            <button type="button" class="copy-btn" data-copy="ts-code">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="what">
+      <h2 id="what">What the lab shows</h2>
+      <ul>
+        <li><strong>Only the centre matters for spacing.</strong> A wide but short pill (60 × 20) next to another one can pass, because their centres are far apart. A row of 16px squares with 4px gaps can’t.</li>
+        <li><strong>Small next to big is harder.</strong> The circle mustn’t touch the big button’s box at all, so you need 12px from the small target’s centre to the big button’s edge.</li>
+        <li><strong>The circle is a minimum, not the goal.</strong> Passing by spacing still means a small thing to hit. Aim for 44px on touch screens.</li>
+        <li><strong>Growing the hit area works</strong> if the grown areas don’t overlap. Overlapping hit areas make it impossible to know which one you’ll get.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="build">
+      <h2 id="build">How to build it</h2>
+      <div class="two-col">
+        <div>
+          <h4>Give controls a minimum size</h4>
+<pre><code>.icon-button {
+  min-width: 2.75rem;   /* 44px */
+  min-height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+}</code></pre>
+        </div>
+        <div>
+          <h4>Bigger hit area, same look</h4>
+<pre><code>.close { position: relative; }
+.close::after {
+  content: "";
+  position: absolute;
+  inset: -6px;   /* grows the clickable area */
+}</code></pre>
+        </div>
+      </div>
+      <ul>
+        <li>Use padding and <code>min-height</code>, not <code>height</code>: fixed heights also break when text grows (see <a href="font-size.html">Font size</a>).</li>
+        <li>For a group of small controls (pagination, toolbars, social icons), add <code>gap</code>, or make the whole row of controls taller.</li>
+        <li>Checkboxes and radios: wrap them in their <code>&lt;label&gt;</code>, so the label text is part of the target.</li>
+        <li>Don’t shrink controls on mobile to save space. That’s exactly where people need them bigger.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="where">
+      <h2 id="where">Where it usually goes wrong</h2>
+      <ul>
+        <li>Icon-only buttons sized to the icon: close ×, favourite, share, “more” ⋯.</li>
+        <li>Pagination numbers, tag chips and filter pills packed close together.</li>
+        <li>Social icons in a footer with 2px between them.</li>
+        <li>Table row actions (edit, delete) side by side.</li>
+        <li>Date pickers and seat maps (check whether the essential exception really applies).</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="test">
+      <h2 id="test">How to test it</h2>
+      <ol>
+        <li><strong>Look for small things</strong>: icons, close buttons, pagination, chips, footer icons.</li>
+        <li><strong>Measure</strong>: hover the element with the DevTools inspect arrow. The tooltip shows width × height in CSS pixels. Measure at 100% zoom, not in a screenshot.</li>
+        <li><strong>For anything under 24px</strong>, imagine a 24px circle on its centre. Does it touch a neighbour, or a neighbour’s circle?</li>
+        <li><strong>Use the overlay</strong>: the checks panel (on the <a href="index.html#check">workshop page</a>) → Targets tab draws every target and its circle on the page.</li>
+        <li><strong>Automate</strong>: axe’s <code>target-size</code> rule (tag <code>wcag22aa</code>) checks size and spacing. The repo has an example in <code>tests/target-size.spec.ts</code>.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="ex">
+      <h2 id="ex">Exercises</h2>
+      <ul class="cards">
+        <li>
+          <h3>1. Find the line</h3>
+          <p>Start from “Pagination”. What’s the smallest gap that makes it pass without making the links bigger?</p>
+        </li>
+        <li>
+          <h3>2. Small next to big</h3>
+          <p>Turn on the big button. How much more gap do the small ones need now? Why?</p>
+        </li>
+        <li>
+          <h3>3. Grow, don’t overlap</h3>
+          <p>Start from “Icon toolbar” and grow the hit area until it passes. When do the hit areas start to overlap?</p>
+        </li>
+        <li>
+          <h3>4. Real page</h3>
+          <p>Open the <a href="exercises/broken.html">broken cinema page</a>, turn on the target overlay, and fix the failing targets in the <a href="exercises/playground.html">playground</a>.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Workshop material on focus, target size and user preferences.
+        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+  <script src="assets/target-lab.js?v=1"></script>
+</body>
+</html>

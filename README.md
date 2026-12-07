@@ -13,27 +13,26 @@ A companion to the [Headings & Landmarks workshop](https://github.com/zenobia-ga
 
 ## What's inside
 
+One page per topic, each with an interactive lab, how to build it, how to test it, and exercises:
+
 | Page | What it is |
 | --- | --- |
-| [`index.html`](index.html) | The workshop: each topic with what breaks it, how to build it and how to test it, then the exercises. |
+| [`focus.html`](focus.html) | **Focus outlines.** Lab: outline colour, width, style and offset (including inset outlines) and a second ring, on six backgrounds. Shows contrast with what's next to the outline (1.4.11), the 2.4.13 area, clipping, label overlap and forced colours, and gives you the CSS. Also covers 2.4.11 Focus Not Obscured. |
+| [`target-size.html`](target-size.html) | **Target size.** Lab: size, gap and hit-area expansion, with the 24px spacing circles drawn 3× bigger. |
+| [`font-size.html`](font-size.html) | **Font size.** Lab: the same page built four ways (px, rem text in px boxes, vw, robust), with a simulated browser font size and zoom side by side. |
+| [`motion.html`](motion.html) | **Reduced motion.** Copy-paste recipes (CSS, tokens, Sass, Tailwind, JS, React, `<picture>`, video, pause control) and a “Wrap my CSS” tool with a preview for both settings. |
+| [`index.html`](index.html) | The hub: who it's for, your current settings, the checks panel, and the exercises. |
 | [`cheatsheet.html`](cheatsheet.html) | Keyboard keys, and where the font size and reduced motion settings live in every OS and browser (including DevTools emulation for locked-down laptops). |
-| [`exercises/broken.html`](exercises/broken.html) | A cinema listings page with broken focus, targets, text sizing and motion (on purpose). |
-| [`exercises/fixed.html`](exercises/fixed.html) | The **same HTML**, fixed. Almost all differences are in one `<style>` block, with comments. |
-| [`exercises/worksheet.html`](exercises/worksheet.html) | Audit checklist. |
-| [`exercises/playground.html`](exercises/playground.html) | An editor with live preview and report, loaded with the broken page. Includes a live focus check while you Tab through the preview. |
-| [`exercises/answers.html`](exercises/answers.html) | Every problem on the broken page, what the user sees, and the fix. |
-| [`assets/inspector.js`](assets/inspector.js) | The checks panel: focus, targets, text size and motion. Also used by the tests. |
+| [`exercises/playground.html`](exercises/playground.html) | Pick a topic and fix a short block of CSS with numbered TODOs. Live preview and report; the report only shows the chosen topic. “Show the whole page” is there for anyone who wants it. |
+| `exercises/*-start.html` | The four playground starters, one topic each. |
+| [`exercises/broken.html`](exercises/broken.html), [`fixed.html`](exercises/fixed.html) | A cinema page with every problem at once, and the same page fixed. For the final audit. |
+| [`exercises/worksheet.html`](exercises/worksheet.html), [`answers.html`](exercises/answers.html) | Audit checklist and answers for the broken page. |
+| [`assets/inspector.js`](assets/inspector.js) | The checks panel: focus, targets, text size and motion. Also used by the playground and the tests. |
 | [`tests/`](tests/) | Playwright tests for each topic. |
 
 ## Exercises
 
-1. **Find your focus**: Tab and Shift+Tab through the broken page. Where is focus invisible, cut off, or hidden under the sticky header or cookie banner?
-2. **Measure the targets**: find the small ones, measure them, decide which pass by spacing.
-3. **Make the text bigger**: set a large default font size and compare both pages.
-4. **Reduce motion**: turn it on (OS setting or DevTools) and list what still moves.
-5. **Fix it in the playground**: until the report is clean.
-6. **Test it automatically**: run the Playwright tests against your fix.
-7. **Audit your own work.**
+For each topic: try the lab and its exercises, fix the starter in the playground, then check it for real (Tab, a large font size, reduced motion). To finish: audit the broken cinema page, run the tests, and audit your own work.
 
 ## Before the session
 
@@ -69,10 +68,10 @@ npm test                 # runs against exercises/fixed.html: all pass
 npm run test:broken      # runs against exercises/broken.html: see what fails
 ```
 
-To test your own fix from the playground, save the downloaded file in `exercises/` and run:
+To test your own fix from the playground, save the downloaded file in `exercises/` and run, for example:
 
 ```bash
-PAGE=exercises/broken-mine.html npx playwright test
+PAGE=exercises/focus-start-mine.html npx playwright test
 ```
 
 | Test | Checks |

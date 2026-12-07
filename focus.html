@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus outlines – Focus, Targets &amp; Preferences</title>
+  <meta name="description" content="Interactive lab: focus outline colour, width, offset, gaps and inset outlines, tested against different backgrounds (WCAG 2.4.7, 1.4.11, 2.4.13, 2.4.11).">
+  <link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="focus.html" aria-current="page">Focus outlines</a></li>
+          <li><a href="font-size.html">Font size</a></li>
+          <li><a href="motion.html">Reduced motion</a></li>
+          <li><a href="target-size.html">Target size</a></li>
+          <li><a href="index.html#exercises">Exercises</a></li>
+          <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Focus outlines: visible, against everything</h1>
+    <p class="lede">
+      A focus outline is a line drawn next to other colours. Whether people can see it depends on
+      what’s next to it: the page, the button, the gap between them. This page lets you try that.
+    </p>
+
+    <section aria-labelledby="rules">
+      <h2 id="rules">The criteria</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it means for an outline</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2.4.7 Focus Visible</th><td>AA</td><td>There is <em>some</em> visible focus indicator. <code>outline: none</code> with nothing else fails.</td></tr>
+            <tr><th scope="row">1.4.11 Non-text Contrast</th><td>AA</td><td>The indicator needs 3:1 against the colours next to it, so people can actually see it.</td></tr>
+            <tr><th scope="row">2.4.11 Focus Not Obscured (Minimum)</th><td>AA</td><td>The focused element isn’t entirely hidden by sticky headers, banners and so on. See <a href="#obscured">below</a>.</td></tr>
+            <tr><th scope="row">2.4.13 Focus Appearance</th><td>AAA</td><td>The indicator is at least as big as a 2px line around the element, and its pixels change by at least 3:1 between focused and not focused.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        2.4.13 is AAA, but it’s the best yardstick we have for “is this outline good enough”. The lab below measures it.
+        In WCAG 2.2 drafts, 2.4.11 was “Focus Appearance (Minimum)”. That was dropped, so older articles use the wrong number.
+      </p>
+    </section>
+
+    <section aria-labelledby="lab-h">
+      <h2 id="lab-h">The outline lab</h2>
+      <p>
+        Change the outline and the background and watch the numbers. The middle button is drawn as focused all the time.
+        The right one is real: <kbd>Tab</kbd> to it.
+      </p>
+
+      <div class="lab">
+        <form class="lab-panel lab-controls" id="fl-form" aria-labelledby="fl-controls-h">
+          <h3 id="fl-controls-h">Settings</h3>
+
+          <fieldset>
+            <legend>Start from</legend>
+            <div class="lab-presets" id="fl-presets"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Background</legend>
+            <div class="lab-choices" id="fl-bgs"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Button</legend>
+            <div class="lab-row">
+              <label for="fl-btn">Fill</label>
+              <input type="color" id="fl-btn" value="#1f5fa8">
+              <output for="fl-btn" id="fl-btn-out"></output>
+            </div>
+            <label class="lab-check"><input type="checkbox" id="fl-round"> Rounded corners</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Outline</legend>
+            <div class="lab-row">
+              <label for="fl-oc">Colour</label>
+              <input type="color" id="fl-oc" value="#1d1630">
+              <output for="fl-oc" id="fl-oc-out"></output>
+            </div>
+            <div class="lab-row">
+              <label for="fl-ow">Width</label>
+              <input type="range" id="fl-ow" min="0" max="8" step="1" value="3">
+              <output for="fl-ow" id="fl-ow-out"></output>
+            </div>
+            <div class="lab-row">
+              <label for="fl-oo">Offset</label>
+              <input type="range" id="fl-oo" min="-10" max="10" step="1" value="2" aria-describedby="fl-oo-hint">
+              <output for="fl-oo" id="fl-oo-out"></output>
+            </div>
+            <p class="pg-hint" id="fl-oo-hint">Negative offset draws the outline inside the button (inset).</p>
+            <div class="lab-row">
+              <label for="fl-os">Style</label>
+              <select id="fl-os">
+                <option>solid</option>
+                <option>dashed</option>
+                <option>dotted</option>
+                <option>double</option>
+              </select>
+              <span></span>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Second ring (box-shadow)</legend>
+            <label class="lab-check"><input type="checkbox" id="fl-halo"> Add a ring around the outline</label>
+            <div class="lab-row">
+              <label for="fl-hc">Colour</label>
+              <input type="color" id="fl-hc" value="#ffffff">
+              <output for="fl-hc" id="fl-hc-out"></output>
+            </div>
+            <div class="lab-row">
+              <label for="fl-hw">Width</label>
+              <input type="range" id="fl-hw" min="1" max="8" step="1" value="3">
+              <output for="fl-hw" id="fl-hw-out"></output>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Container</legend>
+            <label class="lab-check"><input type="checkbox" id="fl-clip"> Button flush in a box with <code>overflow: hidden</code></label>
+          </fieldset>
+        </form>
+
+        <div class="lab-panel">
+          <h3>Preview</h3>
+          <div class="fl-stage" id="fl-stage">
+            <div class="fl-item"><button type="button" class="fl-btn" tabindex="-1" aria-hidden="true">Book tickets</button><span class="fl-caption">Not focused</span></div>
+            <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fl-measure">Book tickets</button><span class="fl-caption">Focused</span></div>
+            <div class="fl-item"><button type="button" class="fl-btn">Book tickets</button><span class="fl-caption">Try it: Tab here</span></div>
+          </div>
+
+          <h4 id="fl-results-h">Results</h4>
+          <ul class="verdicts" id="fl-results" aria-labelledby="fl-results-h" aria-live="polite"></ul>
+
+          <h4>Your CSS</h4>
+          <div class="code-box">
+            <pre><code id="fl-code"></code></pre>
+            <button type="button" class="copy-btn" data-copy="fl-code">Copy</button>
+          </div>
+
+          <h4>The same outline on every background</h4>
+          <div class="fl-grid" id="fl-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="explain">
+      <h2 id="explain">What the lab shows</h2>
+
+      <h3>The outline is judged against what’s next to it</h3>
+      <ul>
+        <li><strong>Positive offset:</strong> there’s a gap. The gap shows the page background, so the outline sits <em>only</em> on the background. The button colour doesn’t matter.</li>
+        <li><strong>Offset 0:</strong> the outline touches the button on the inside and the page on the outside. It needs contrast with at least the page. If it’s the same colour as the button, it just looks like a slightly bigger button.</li>
+        <li><strong>Negative offset (inset):</strong> the outline is drawn on top of the button fill, so it must contrast with the <em>button</em>. Great for buttons on busy or unknown backgrounds, and inside containers with <code>overflow: hidden</code>.</li>
+      </ul>
+
+      <h3>One outline rarely works on every background</h3>
+      <p>
+        A dark outline vanishes on a dark header, a light one on a light page, and on a photo there’s always some part
+        it doesn’t contrast with. Two fixes:
+      </p>
+      <div class="two-col">
+        <div>
+          <h4>Change the colour per area</h4>
+<pre><code>:focus-visible {
+  outline: 3px solid #1d1630;
+  outline-offset: 2px;
+}
+.site-header :focus-visible,
+.hero :focus-visible {
+  outline-color: #f2b632;
+}</code></pre>
+        </div>
+        <div>
+          <h4>Two tones that work anywhere</h4>
+<pre><code>:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  /* dark ring outside the white one */
+  box-shadow: 0 0 0 6px #1d1630;
+}</code></pre>
+        </div>
+      </div>
+
+      <h3>Inset outlines need to be a bit thicker</h3>
+      <p>
+        2.4.13 compares the indicator’s area with a 2px line around the element (4 × width + 4 × height).
+        An outline drawn <em>inside</em> runs along a smaller rectangle, so a 2px inset outline falls just short.
+        Use 3px when the outline sits inside, and keep it clear of the label: the offset shouldn’t be bigger than the padding.
+      </p>
+
+      <h3>Don’t rely on box-shadow alone</h3>
+      <p>
+        In Windows contrast themes (forced colours), browsers remove <code>box-shadow</code> but keep outlines, switched to a system colour.
+        If your indicator is only a shadow, it disappears. Keep an outline, even a transparent one:
+      </p>
+<pre><code>.button:focus-visible {
+  outline: 2px solid transparent; /* shows up in forced colours */
+  box-shadow: 0 0 0 4px #1d1630;
+}</code></pre>
+
+      <h3>Use :focus-visible</h3>
+      <p>
+        <code>:focus-visible</code> shows the outline for keyboard users and not on mouse clicks, so there’s no reason
+        to remove it “because it looks ugly”. Text inputs always match <code>:focus-visible</code>, because you type in them.
+      </p>
+    </section>
+
+    <section aria-labelledby="obscured">
+      <h2 id="obscured">And don’t hide it: 2.4.11 Focus Not Obscured</h2>
+      <p>
+        A perfect outline doesn’t help if the element is under a sticky header or a cookie banner. When something gets focus,
+        it must not be <em>entirely</em> hidden by content you added. Partly hidden passes AA (and fails AAA 2.4.12).
+      </p>
+      <ul>
+        <li><strong>Sticky headers</strong> cover focus when users <kbd>Shift</kbd>+<kbd>Tab</kbd> up the page, and when skip links or in-page links jump to a target.</li>
+        <li><strong>Fixed bottom bars and cookie banners</strong> cover focus as users <kbd>Tab</kbd> down.</li>
+      </ul>
+<pre><code>html {
+  scroll-padding-top: 6rem;    /* the sticky header's height, in rem */
+  scroll-padding-bottom: 5rem; /* fixed bottom bar or chat button */
+}
+/* Only sticky when there's room for it */
+@media (min-height: 40em) {
+  .site-header { position: sticky; top: 0; }
+}</code></pre>
+      <p>Put cookie banners in the page flow, or make them a real modal dialog that takes focus.</p>
+    </section>
+
+    <section aria-labelledby="test">
+      <h2 id="test">How to test focus outlines</h2>
+      <ol>
+        <li><strong>Put the mouse away</strong> and <kbd>Tab</kbd> through the page, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back. At every stop: can you see it at a glance?</li>
+        <li><strong>Look at the hard places:</strong> dark headers and footers, buttons on photos, brand-coloured buttons, cards with <code>overflow: hidden</code>, the selected item in a group.</li>
+        <li><strong>Measure contrast</strong> of the outline against the colours next to it with a colour picker (DevTools, or the Colour Contrast Analyser).</li>
+        <li><strong>Check forced colours:</strong> Chrome / Edge DevTools → Rendering → <em>Emulate CSS media feature forced-colors</em> → active.</li>
+        <li><strong>Use the checks panel</strong> (on the <a href="index.html#check">workshop page</a>): its live mode tells you what changed on focus and whether it’s clipped or covered.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="ex">
+      <h2 id="ex">Exercises</h2>
+      <ul class="cards">
+        <li>
+          <h3>1. Break it</h3>
+          <p>Start from “Your brand colour” and find three backgrounds where it fails. Which number in the results tells you why?</p>
+        </li>
+        <li>
+          <h3>2. Fix it without changing the colour</h3>
+          <p>Keep the outline colour the same as the button. Get every background to pass using only offset and width.</p>
+        </li>
+        <li>
+          <h3>3. Go inset</h3>
+          <p>Turn on “overflow: hidden”. What happens to an outside outline? Find the smallest inset outline that passes 2.4.13 without touching the label.</p>
+        </li>
+        <li>
+          <h3>4. One style for the whole site</h3>
+          <p>Build a two-tone indicator that passes on all six backgrounds. Copy the CSS and try it on the <a href="exercises/playground.html">playground</a> page.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Workshop material on focus, target size and user preferences.
+        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+  <script src="assets/focus-lab.js?v=1"></script>
+</body>
+</html>

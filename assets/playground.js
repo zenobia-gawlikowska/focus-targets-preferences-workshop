@@ -14,7 +14,15 @@
   var count = document.getElementById("pg-count");
   var status = document.getElementById("pg-status");
 
+  var whole = document.getElementById("pg-whole");
+  var editorLabel = document.getElementById("pg-editor-label");
+  var editHint = document.getElementById("pg-edit-hint");
+
   var originals = {};
+  // The full page being edited. The editor shows either all of it or just
+  // the <style id="exercise"> block.
+  var page = "";
+  var STYLE = /(<style id="exercise">)([\s\S]*?)(<\/style>)/;
   var lastAnnounced = null;
   var pendingScroll = 0;
 
@@ -30,6 +38,9 @@
   // Strip the workshop banner and scripts so students edit only the page itself.
   function cleanStarter(html) {
     var doc = new DOMParser().parseFromString(html, "text/html");
+    // The block students edit. The big broken page's first <style> is its exercise.
+    var first = doc.querySelector("head style");
+    if (first && !doc.getElementById("exercise")) first.id = "exercise";
     doc.querySelectorAll(".demo-banner, script").forEach(function (n) {
       var prev = n.previousSibling;
       if (prev && prev.nodeType === 3 && !prev.nodeValue.trim()) prev.remove();
@@ -57,13 +68,15 @@
 
   function openStarter(fresh) {
     var saved = fresh ? null : load(storeKey());
-    if (saved) {
-      editor.value = saved;
+    if (saved && STYLE.test(saved)) {
+      page = saved;
+      showInEditor();
       update(true);
       return;
     }
     fetchStarter(starter.value).then(function (html) {
-      editor.value = html;
+      page = html;
+      showInEditor();
       forget(storeKey());
       pendingScroll = 0;
       update(true);
@@ -80,7 +93,24 @@
   function update(announce) {
     try { pendingScroll = frame.contentWindow.scrollY || 0; } catch (e) {}
     frame.dataset.announce = announce ? "1" : "";
-    frame.srcdoc = editor.value;
+    frame.srcdoc = page;
+  }
+
+  function topic() { return starter.selectedOptions[0].getAttribute("data-topic") || "all"; }
+  function shows(t) { return topic() === "all" || topic() === t; }
+
+  function cssOf(html) { var m = html.match(STYLE); return m ? m[2].replace(/^\n/, "").replace(/\s+$/, "\n") : ""; }
+  function showInEditor() {
+    editor.value = whole.checked ? page : cssOf(page);
+    editorLabel.textContent = whole.checked ? "HTML source of the page" : "CSS of the exercise";
+    editHint.textContent = whole.checked
+      ? "The whole page. Only the <style id=\"exercise\"> block at the top needs changing."
+      : "You only need to change this. Work through the TODOs from the top.";
+  }
+  // Put the editor's text back into the page.
+  function takeFromEditor() {
+    if (whole.checked) page = editor.value;
+    else page = page.replace(STYLE, function (m, a, b, c) { return a + "\n" + editor.value.replace(/\s+$/, "") + "\n  " + c; });
   }
 
   frame.addEventListener("load", function () {
@@ -132,6 +162,7 @@
 
   // Find the start tag of `target` in the source: the nth <tag in document order.
   function goToElement(target) {
+    if (!whole.checked) { whole.checked = true; showInEditor(); }
     var tag = target.tagName.toLowerCase();
     var all = Array.prototype.indexOf.call(target.ownerDocument.getElementsByTagName(tag), target);
     var re = new RegExp("<" + tag + "\\b[^>]*>", "gi");
@@ -183,15 +214,28 @@
 
   function renderReport(doc, announce) {
     report.textContent = "";
+    // The focus tools only matter for focus exercises.
+    liveOut.hidden = !shows("focus");
+    document.getElementById("pg-stops").parentElement.hidden = !shows("focus");
+    stopsOut.hidden = !shows("focus");
     var problems = 0;
     var f = C.fonts(doc), m = C.motion(doc), t = C.targets(doc);
 
+    if (shows("focus")) {
     // Focus (from the CSS; the live check covers the rest)
     var outline = f.sheet.outlineNone.filter(function (o) { return !o.replaced; });
     problems += outline.length;
     section("Focus: CSS that removes the outline", outline.length, "No rules remove the outline without a replacement.",
       rulesItems(outline, "Removes the focus outline with nothing in its place (2.4.7)."));
+    var weak = f.sheet.outlineNone.filter(function (o) { return o.replaced; });
+    if (weak.length) {
+      problems += weak.length;
+      section("Focus: outline replaced by something else", weak.length, "", rulesItems(weak, "Removes the outline and sets a colour instead. Check it is clearly visible (the live check will tell you)."));
+    }
+    report.appendChild(el("p", { class: "pg-empty" }, "Most focus problems only show when you Tab: use the live check and “Check every tab stop” above."));
+    }
 
+    if (shows("targets")) {
     // Targets
     var fails = t.filter(function (x) { return x.status === "fail"; });
     problems += fails.length;
@@ -202,7 +246,9 @@
     var spaced = t.filter(function (x) { return x.status === "spacing"; }).length;
     var inline = t.filter(function (x) { return x.status === "inline"; }).length;
     report.appendChild(el("p", { class: "pg-empty" }, spaced + " smaller but well spaced (pass) · " + inline + " inline links (exception)"));
+    }
 
+    if (shows("text")) {
     // Text size
     var textItems = [];
     if (f.sheet.rootPx.length) textItems = textItems.concat(rulesItems(f.sheet.rootPx, "Font size in px on html or body: the page ignores the user’s font size setting."));
@@ -216,8 +262,10 @@
     if (f.sheet.fixedHeights.length) hints.push(f.sheet.fixedHeights.length + " fixed heights with overflow: hidden");
     if (f.sheet.pxMedia.length) hints.push(f.sheet.pxMedia.length + " breakpoints in px");
     if (hints.length) report.appendChild(el("p", { class: "pg-problem" }, "Will break when text grows: " + hints.join(", ") + "."));
-    if (Math.abs(f.defaultPx - 16) < 0.5) report.appendChild(el("p", { class: "pg-empty" }, "Your default font size is 16px. Make it bigger to see what really breaks."));
+    if (Math.abs(f.defaultPx - 16) < 0.5) report.appendChild(el("p", { class: "pg-problem" }, "Your browser’s font size is 16px, the standard. Set it to Very large (24px) and reload this page to see what really breaks."));
+    }
 
+    if (shows("motion")) {
     // Motion
     var motionItems = [];
     if (m.reduce) m.running.forEach(function (r) {
@@ -231,7 +279,8 @@
     });
     problems += motionItems.length;
     section("Motion" + (m.reduce ? " (reduced motion is on)" : " (reduced motion is off)"), motionItems.length, "No motion problems found.", motionItems);
-    if (!m.reduce) report.appendChild(el("p", { class: "pg-empty" }, "Turn reduced motion on to check what still moves."));
+    if (!m.reduce) report.appendChild(el("p", { class: "pg-problem" }, "Reduced motion is off in your browser. Turn it on (or emulate it in DevTools) to check what still moves."));
+    }
 
     count.textContent = problems ? problems + (problems === 1 ? " problem" : " problems") : "all clear";
     count.className = "pg-count " + (problems ? "bad" : "good");
@@ -273,7 +322,8 @@
 
   var timer;
   editor.addEventListener("input", function () {
-    save(storeKey(), editor.value);
+    takeFromEditor();
+    save(storeKey(), page);
     if (!auto.checked) return;
     clearTimeout(timer);
     timer = setTimeout(function () { update(false); }, 500);
@@ -298,7 +348,7 @@
   var fullFrame = document.getElementById("pg-full-frame");
 
   document.getElementById("pg-full-open").addEventListener("click", function () {
-    fullFrame.srcdoc = editor.value;
+    fullFrame.srcdoc = page;
     full.showModal();
   });
   document.getElementById("pg-full-close").addEventListener("click", function () { full.close(); });
@@ -318,18 +368,20 @@
   document.getElementById("pg-run").addEventListener("click", function () { update(true); });
 
   document.getElementById("pg-reset").addEventListener("click", function () {
-    if (editor.value !== originals[starter.value] &&
-        !confirm("Throw away your changes and start again from the broken page?")) return;
+    if (page !== originals[starter.value] &&
+        !confirm("Throw away your changes and start this topic again?")) return;
     openStarter(true);
   });
 
   document.getElementById("pg-download").addEventListener("click", function () {
-    var blob = new Blob([editor.value], { type: "text/html" });
+    var blob = new Blob([page], { type: "text/html" });
     var a = el("a", { href: URL.createObjectURL(blob), download: starter.value.replace(".html", "-mine.html") });
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   });
+
+  whole.addEventListener("change", function () { showInEditor(); });
 
   starter.addEventListener("change", function () {
     try { history.replaceState(null, "", "?page=" + encodeURIComponent(starter.value)); } catch (e) {}

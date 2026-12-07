@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Font size – Focus, Targets &amp; Preferences</title>
+  <meta name="description" content="Interactive lab: what happens to px, rem and vw layouts when users change the browser's default font size, and how that differs from zoom.">
+  <link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="index.html">Focus, Targets &amp; Preferences</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="focus.html">Focus outlines</a></li>
+          <li><a href="target-size.html">Target size</a></li>
+          <li><a href="font-size.html" aria-current="page">Font size</a></li>
+          <li><a href="motion.html">Reduced motion</a></li>
+          <li><a href="index.html#exercises">Exercises</a></li>
+          <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page wrap" tabindex="-1">
+    <h1>Font size: the user’s setting, not ours</h1>
+    <p class="lede">
+      Browsers have two ways to make text bigger, and they work very differently.
+      A page can pass one and fail the other, and most teams only ever test zoom.
+    </p>
+
+    <section aria-labelledby="two">
+      <h2 id="two">Zoom and font size are not the same thing</h2>
+      <div class="two-col">
+        <div class="callout good">
+          <p><strong>Zoom</strong> (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>+</kbd>)</p>
+          <ul>
+            <li>Makes <em>everything</em> bigger: text, boxes, images, borders, px values.</li>
+            <li>The viewport gets narrower in CSS pixels. At 200% on a 1280px window, the page thinks it’s 640px wide, so media queries switch to the mobile layout.</li>
+            <li>Works on almost every page, because it scales px too.</li>
+            <li>Set per site; people have to do it again on every site.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <p><strong>Default font size</strong> (browser settings)</p>
+          <ul>
+            <li>Changes only how big <code>1rem</code> (and <code>1em</code>, <code>100%</code>, <code>medium</code>) is. Nothing set in px changes.</li>
+            <li>The viewport stays the same width, so the layout has to fit bigger text in the same space.</li>
+            <li>Only works if the page lets it: <code>html { font-size: 16px }</code> switches it off.</li>
+            <li>Set once for every site. Many people with low vision use it instead of zoom, so pages keep their normal layout.</li>
+          </ul>
+        </div>
+      </div>
+      <p>
+        <strong>What WCAG says:</strong> 1.4.4 Resize Text (AA) asks that text can go to 200% without losing content or function.
+        Zoom usually covers that, so ignoring the font size setting isn’t a failure on its own. But it ignores a choice the
+        user made, and the moment text <em>does</em> grow, fixed-size boxes cut it off. Related: 1.4.10 Reflow (content fits
+        320 CSS px without sideways scrolling) and 1.4.12 Text Spacing.
+      </p>
+    </section>
+
+    <section aria-labelledby="lab-h">
+      <h2 id="lab-h">The font size lab</h2>
+      <p>
+        The same little page, built four ways. Pick a browser font size and a zoom level, and see what happens.
+        The previews simulate both settings, so you don’t have to change your browser.
+      </p>
+
+      <form class="lab-panel lab-controls" id="fz-form" aria-labelledby="fz-controls-h">
+        <h3 id="fz-controls-h" class="visually-hidden">Settings</h3>
+        <div class="two-col">
+          <fieldset>
+            <legend>Browser default font size</legend>
+            <div class="lab-choices">
+              <label><input type="radio" name="fz-def" value="12"> 12px (Small)</label>
+              <label><input type="radio" name="fz-def" value="16" checked> 16px (Medium, the standard)</label>
+              <label><input type="radio" name="fz-def" value="20"> 20px (Large)</label>
+              <label><input type="radio" name="fz-def" value="24"> 24px (Very large)</label>
+              <label><input type="radio" name="fz-def" value="32"> 32px</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Zoom</legend>
+            <div class="lab-choices">
+              <label><input type="radio" name="fz-zoom" value="1" checked> 100%</label>
+              <label><input type="radio" name="fz-zoom" value="1.5"> 150%</label>
+              <label><input type="radio" name="fz-zoom" value="2"> 200%</label>
+              <label><input type="radio" name="fz-zoom" value="3"> 300%</label>
+            </div>
+          </fieldset>
+        </div>
+        <p id="fz-summary" aria-live="polite"></p>
+      </form>
+
+      <div class="fz-previews" id="fz-previews"></div>
+    </section>
+
+    <section aria-labelledby="units">
+      <h2 id="units">Which units follow which setting</h2>
+      <div class="table-scroll">
+        <table class="unit-table">
+          <thead><tr><th scope="col">You write</th><th scope="col">Grows with the font size setting?</th><th scope="col">Grows with zoom?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>font-size: 16px</code></th><td>✗ No</td><td>✓ Yes</td></tr>
+            <tr><th scope="row"><code>font-size: 1rem</code>, <code>1em</code>, <code>100%</code></th><td>✓ Yes</td><td>✓ Yes</td></tr>
+            <tr><th scope="row"><code>html { font-size: 16px }</code> + rem</th><td>✗ No: every rem is now 16px</td><td>✓ Yes</td></tr>
+            <tr><th scope="row"><code>html { font-size: 62.5% }</code> + rem</th><td>✓ Yes (1rem is 10px at the standard size)</td><td>✓ Yes</td></tr>
+            <tr><th scope="row"><code>font-size: 4vw</code></th><td>✗ No</td><td>✗ <strong>No</strong>: zoom makes the viewport narrower, so vw text stays the same size. Fails 1.4.4.</td></tr>
+            <tr><th scope="row"><code>clamp(1rem, 0.9rem + 0.5vw, 1.5rem)</code></th><td>✓ Yes</td><td>✓ Mostly (the rem parts grow)</td></tr>
+            <tr><th scope="row"><code>@media (min-width: 800px)</code></th><td>✗ Doesn’t react</td><td>✓ Reacts</td></tr>
+            <tr><th scope="row"><code>@media (min-width: 50em)</code></th><td>✓ Reacts (em in media queries is the user’s default size)</td><td>✓ Reacts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="fails">
+      <h2 id="fails">The failing scenarios</h2>
+      <h3>1. You can’t change the font size at all</h3>
+      <ul>
+        <li><code>html { font-size: 16px }</code> or <code>body { font-size: 16px }</code>: the setting is switched off for the whole page.</li>
+        <li>Every <code>font-size</code> in px: the setting has nothing to work on.</li>
+        <li><code>font-size: 4vw</code> or similar: follows the window width only. Doesn’t grow with zoom either.</li>
+      </ul>
+      <h3>2. The change destroys the layout</h3>
+      <ul>
+        <li><code>height</code> plus <code>overflow: hidden</code> on anything with text: the text grows, the box doesn’t, the rest is cut off.</li>
+        <li><code>white-space: nowrap</code> on navigation and buttons: they run off the side of the screen.</li>
+        <li>Fixed widths in px for sidebars, cards and columns: words stick out of their boxes or wrap one per line.</li>
+        <li>Breakpoints in px: the layout keeps three columns while the text inside doubles.</li>
+        <li><code>line-height</code> in px: big text, lines on top of each other.</li>
+      </ul>
+      <div class="callout">
+        <p>
+          <strong>The trap:</strong> fix the units first and the layout bugs <em>appear</em>. They were there all along,
+          hidden because the text couldn’t grow. Fix both together.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="build">
+      <h2 id="build">How to build it</h2>
+      <div class="two-col">
+        <div>
+          <h4>Don’t</h4>
+<pre><code>html { font-size: 16px; }
+.button {
+  font-size: 14px;
+  height: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+@media (max-width: 760px) { … }</code></pre>
+        </div>
+        <div>
+          <h4>Do</h4>
+<pre><code>/* no font-size on html */
+.button {
+  font-size: 0.875rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+}
+@media (max-width: 47.5em) { … }</code></pre>
+        </div>
+      </div>
+      <ul>
+        <li>Font sizes in <code>rem</code>. Spacing around text in <code>em</code> or <code>rem</code>.</li>
+        <li><code>min-height</code> and padding instead of <code>height</code>. No <code>overflow: hidden</code> on boxes with text.</li>
+        <li>Let things wrap: <code>flex-wrap: wrap</code>, no <code>nowrap</code> on navigation.</li>
+        <li>Layouts that fit what’s there: <code>grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr))</code>.</li>
+        <li>Breakpoints in em, so they switch when the text gets big, not only when the window gets small.</li>
+        <li>Fluid type: always include rem in <code>clamp()</code>, never vw alone.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="test">
+      <h2 id="test">How to test it in a real browser</h2>
+      <ol>
+        <li><strong>Chrome / Edge:</strong> Settings → Appearance → Font size → <em>Very large</em>. <strong>Firefox:</strong> Settings → General → Fonts → Size → 24 or more, or tick <em>Zoom text only</em>. <strong>Safari:</strong> hold <kbd>Option</kbd> in the View menu → Make Text Bigger. All the steps are on the <a href="cheatsheet.html#font-size">cheat sheet</a>.</li>
+        <li><strong>Reload the page.</strong> Did the text grow? Is anything cut off, overlapping, or off the side?</li>
+        <li><strong>Then try zoom</strong> at 200% and 400%, and a 320px-wide window (1.4.10 Reflow).</li>
+        <li><strong>Use the checks panel</strong> (Text size tab) from the <a href="index.html#check">workshop page</a>: it tells you whether the page follows your setting and finds clipped text.</li>
+        <li><strong>Automate it</strong>: Chromium can change the default font size in tests. See <code>tests/font-size.spec.ts</code>.</li>
+      </ol>
+      <ul class="pg-summary" aria-live="polite">
+        <li>Your default font size right now: <strong data-pref="font">checking…</strong></li>
+      </ul>
+      <p>Put your font size back when you’re done.</p>
+    </section>
+
+    <section aria-labelledby="ex">
+      <h2 id="ex">Exercises</h2>
+      <ul class="cards">
+        <li>
+          <h3>1. Setting or zoom?</h3>
+          <p>Set the font size to 24px. Which versions grow? Now set it back and zoom to 150% instead. Why does “px everywhere” suddenly look fine?</p>
+        </li>
+        <li>
+          <h3>2. The trap</h3>
+          <p>Compare “px everywhere” and “rem text, px boxes” at 24px. Which is worse for the user: text that doesn’t grow, or text that grows and gets cut off?</p>
+        </li>
+        <li>
+          <h3>3. vw text</h3>
+          <p>Try the vw version at 300% zoom. Does the text get any bigger? Which WCAG criterion does that fail?</p>
+        </li>
+        <li>
+          <h3>4. For real</h3>
+          <p>Change your browser’s font size and open the <a href="exercises/broken.html">broken</a> and <a href="exercises/fixed.html">fixed</a> cinema pages. Then fix the font size starter in the <a href="exercises/playground.html?page=font-start.html">playground</a>.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        Workshop material on focus, target size and user preferences.
+        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
+      </p>
+    </div>
+  </footer>
+  <script>window.FTP_NO_UI = true;</script>
+  <script src="assets/inspector.js?v=2"></script>
+  <script src="assets/prefs.js?v=1"></script>
+  <script src="assets/font-lab.js?v=1"></script>
+</body>
+</html>

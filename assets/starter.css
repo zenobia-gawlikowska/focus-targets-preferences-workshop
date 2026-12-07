@@ -1,0 +1,72 @@
+/* Shared by the playground starters (exercises/*-start.html).
+   A page that already gets everything right, with no motion. Each starter
+   breaks one topic on purpose in its own short <style id="exercise"> block. */
+/* No font-size on html: 1rem is whatever the user chose in the browser.
+   scroll-padding keeps focused and linked-to elements out from under the
+   sticky header and the chat button (2.4.11). */
+html { scroll-padding-top: 6rem; scroll-padding-bottom: 5rem; }
+body { font-size: 1rem; line-height: 1.5; }
+
+/* One focus style for the whole page (2.4.7), only for keyboard focus. */
+:focus-visible { outline: 3px solid #1d1630; outline-offset: 2px; }
+/* On dark backgrounds the dark outline would vanish: use gold there. */
+.cin-top :focus-visible, .cin-foot :focus-visible, .hero :focus-visible { outline-color: #f2b632; }
+.pause:has(:focus-visible) { outline: 3px solid #f2b632; outline-offset: 2px; }
+
+/* Header: sticky only when there is room for it. em in media queries
+   follows the user's font size, so with very large text it scrolls away. */
+.cin-top .wrap { min-height: 4.5rem; padding-block: 0.5rem; }
+@media (min-height: 40em) { .cin-top { position: sticky; top: 0; z-index: 10; } }
+.cin-logo { font-size: 1.375rem; }
+.cin-menu a { display: inline-block; font-size: 0.9375rem; padding-block: 0.25rem; }
+.cin-search input { font-size: 0.875rem; min-height: 2rem; padding: 0.25rem 0.5rem; width: 10rem; }
+.cin-search button { font-size: 0.875rem; min-height: 2rem; padding: 0.25rem 0.75rem; }
+
+/* Slideshow and ticker: still by default, moving only for users who
+   haven't asked for less motion, and pausable either way (2.2.2). */
+.hero { min-height: 20rem; }
+.slide { opacity: 0; }
+.slide:first-child { opacity: 1; }
+.slide-title { font-size: 1.625rem; line-height: 1.25; }
+.slide-text p { font-size: 1rem; }
+.hero-cta { font-size: 1rem; padding: 0.75rem 1.25rem; }
+.pause { display: inline-flex; font-size: 0.9375rem; padding: 0.6rem 0.9rem; gap: 0.5rem; align-items: center; }
+.pause input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: #f2b632; }
+.ticker { font-size: 0.9375rem; padding-block: 0.5rem; white-space: normal; }
+.ticker-track { flex-wrap: wrap; row-gap: 0.25rem; column-gap: 2rem; }
+.ticker-dup { display: none; }
+
+/* Listings: sizes in rem, min-height instead of height, no overflow: hidden
+   on text, and targets of at least 24 by 24 CSS pixels (2.5.8). */
+.cin-main h1 { font-size: 2.125rem; line-height: 1.2; }
+.days { gap: 0.5rem; }
+.day { font-size: 0.8125rem; min-height: 2.75rem; padding: 0.25rem 0.9rem; }
+
+/* Columns appear when there is room for them, whatever the text size. */
+.films { grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); }
+.film:has(:focus-visible) { border-color: #1d1630; }
+.fav { top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; }
+.film h2 { font-size: 1.1875rem; line-height: 1.3; }
+.film-meta { font-size: 0.875rem; }
+.time { display: inline-flex; align-items: center; font-size: 0.875rem; min-height: 2.75rem; padding: 0.25rem 0.75rem; }
+
+.pager ul { gap: 0.25rem; }
+.pager a { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; font-size: 0.875rem; }
+
+.cin-info h2 { font-size: 1.375rem; }
+.cin-foot h2 { font-size: 1rem; }
+.social { gap: 0.5rem; }
+.social a { width: 2.75rem; height: 2.75rem; }
+
+/* Cookie banner: in the page flow at the top, so it never covers
+   anything. It is also the first thing in the tab order. */
+.cookie p { font-size: 0.875rem; }
+.cookie-actions { gap: 0.5rem; }
+.cookie .btn { font-size: 0.875rem; min-height: 2.75rem; padding: 0.25rem 1rem; }
+.cookie-close { min-width: 2.75rem; min-height: 2.75rem; font-size: 1.5rem; line-height: 1; }
+.cookie .wrap { padding-right: 1rem; }
+.chat { font-size: 0.9375rem; padding: 0.75rem 1.125rem; }
+
+@keyframes slide-fade { 0% { opacity: 0; } 4%, 33% { opacity: 1; } 37%, 100% { opacity: 0; } }
+@keyframes ken-burns { from { transform: scale(1); } to { transform: scale(1.25) translateX(-4%); } }
+@keyframes ticker { to { transform: translateX(-50%); } }

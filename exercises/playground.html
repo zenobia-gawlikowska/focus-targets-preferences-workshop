@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Playground – Focus, Targets &amp; Preferences</title>
-  <link rel="stylesheet" href="../assets/style.css?v=1">
+  <link rel="stylesheet" href="../assets/style.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -25,17 +25,20 @@
   <main id="main" class="page pg" tabindex="-1">
     <h1>Playground: fix the broken page</h1>
     <p class="lede">
-      Edit the page. The preview and the report update as you type. Most of what you need
-      to change is in the <code>&lt;style&gt;</code> block at the top. Fix it until the report is clean,
-      then Tab through the full-screen preview, with a large font size and with reduced motion.
+      Pick a topic. You get a few lines of CSS with numbered <strong>TODO</strong> comments: each one is a single fix.
+      The preview and the report update as you type.
     </p>
 
     <div class="pg-toolbar" role="group" aria-label="Playground controls">
-      <label for="pg-starter">Starter page</label>
+      <label for="pg-starter">Topic</label>
       <select id="pg-starter">
-        <option value="broken.html">Harbour Cinema</option>
+        <option value="focus-start.html" data-topic="focus">Focus outlines (4 fixes)</option>
+        <option value="targets-start.html" data-topic="targets">Target size (3 fixes)</option>
+        <option value="font-start.html" data-topic="text">Font size (3 fixes)</option>
+        <option value="motion-start.html" data-topic="motion">Reduced motion (3 fixes)</option>
+        <option value="broken.html" data-topic="all">Everything at once (advanced)</option>
       </select>
-      <button type="button" class="button" id="pg-reset">Reset to broken version</button>
+      <button type="button" class="button" id="pg-reset">Start again</button>
       <button type="button" class="button" id="pg-download">Download my HTML</button>
       <label class="pg-check"><input type="checkbox" id="pg-auto" checked> Update as I type</label>
       <button type="button" class="button" id="pg-run">Update preview</button>
@@ -43,10 +46,14 @@
 
     <div class="pg-grid">
       <section class="pg-pane pg-code" aria-labelledby="pg-code-h">
-        <h2 id="pg-code-h">HTML</h2>
-        <label for="pg-editor" class="visually-hidden">HTML source of the page</label>
+        <div class="pg-pane-head">
+          <h2 id="pg-code-h">Your CSS</h2>
+          <label class="pg-check" style="margin-left:auto"><input type="checkbox" id="pg-whole"> Show the whole page</label>
+        </div>
+        <p class="pg-hint" id="pg-edit-hint">You only need to change this. Work through the TODOs from the top.</p>
+        <label for="pg-editor" class="visually-hidden" id="pg-editor-label">CSS of the exercise</label>
         <textarea id="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off"
-          aria-describedby="pg-tab-hint"></textarea>
+          aria-describedby="pg-edit-hint pg-tab-hint"></textarea>
         <p class="pg-hint">
           <label class="pg-check"><input type="checkbox" id="pg-tab"> Tab key indents</label>
           <span id="pg-tab-hint">Saved in this browser as you type. When “Tab key indents” is on, press <kbd>Esc</kbd> then <kbd>Tab</kbd> to leave the editor.</span>
@@ -108,7 +115,7 @@
   </footer>
 
   <script>window.FTP_NO_UI = true;</script>
-  <script src="../assets/inspector.js?v=1"></script>
-  <script src="../assets/playground.js?v=1"></script>
+  <script src="../assets/inspector.js?v=2"></script>
+  <script src="../assets/playground.js?v=2"></script>
 </body>
 </html>
