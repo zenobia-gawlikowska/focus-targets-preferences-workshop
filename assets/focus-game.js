@@ -690,6 +690,13 @@
     $("fq-next").hidden = last;
     $("fq-next").disabled = !p.AA;
     $("fq-end").hidden = !(last && p.AA);
+    if (last && p.AA) {
+      var got = BADGES.filter(function (b) { return badgeEarned(b.id); }).map(function (b) { return b.title; });
+      var max = LEVELS.length * (POINTS.AA + POINTS.AAA + POINTS.bonus);
+      $("fq-end").textContent = "That was the last level. Your final score: " + score() + " of " + max + " points. " +
+        "Badges: " + (got.length ? got.join(", ") : "none yet") + " (" + got.length + " of " + BADGES.length + "). " +
+        (score() < max ? "Missing medals or stars? Pick any level above to go back and get them." : "A perfect score: well done!");
+    }
     $("fq-status").textContent = aaa && bonus ? "Perfect: AAA and the bonus." : aaa ? "AAA reached. Can you get the bonus?" : aa ? "AA reached: level passed. Go for AAA?" : "Not passing yet.";
   }
 
