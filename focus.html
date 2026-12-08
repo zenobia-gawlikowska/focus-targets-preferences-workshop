@@ -32,6 +32,7 @@
     .fq-contrast tr.pass td:last-child { color: var(--good-border); font-weight: 700; }
     .fq-contrast tr.warn td:last-child { color: var(--warn-border); font-weight: 700; }
     .fq-contrast tr.fail td:last-child { color: var(--bad-border); font-weight: 700; }
+    .fq-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; }
     .fq-warn { padding: 0.5rem 0.75rem; border-left: 4px solid var(--warn-border); background: var(--warn-bg); }
     #fq-level-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
     .fq-toast { font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--good-bg); border: 2px solid var(--good-border); }
@@ -135,6 +136,10 @@
             <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fq-measure">Book tickets</button><span class="fl-caption">⬆ Focused</span></div>
           </div>
           <div id="fq-scroll-wrap" hidden>
+            <p class="fq-jump">
+              <button type="button" class="fq-small" id="fq-go-first">Focus the first film, then press Tab</button>
+              <button type="button" class="fq-small" id="fq-go-last">Focus the last film, then press Shift+Tab</button>
+            </p>
             <div class="fq-scroll" id="fq-scroll" aria-label="Mini page: Tab through it">
               <div class="fq-banner fq-banner-top">We use cookies. <button type="button" tabindex="-1">OK</button></div>
               <div class="fq-head">Harbour Cinema</div>
@@ -184,6 +189,6 @@
     </section>
 
   </main>
-  <script src="assets/focus-game.js?v=5"></script>
+  <script src="assets/focus-game.js?v=6"></script>
 </body>
 </html>

@@ -690,6 +690,16 @@
     evaluate();
   }
 
+  // Quick ways into the mini page for the "hidden" levels.
+  function goTo(which) {
+    var items = $("fq-scroll").querySelectorAll(".fq-item");
+    var box = $("fq-scroll");
+    box.scrollTop = which === "first" ? 0 : box.scrollHeight;
+    items[which === "first" ? 0 : items.length - 1].focus();
+  }
+  $("fq-go-first").addEventListener("click", function () { goTo("first"); });
+  $("fq-go-last").addEventListener("click", function () { goTo("last"); });
+
   $("fq-next").addEventListener("click", function () { if (current < LEVELS.length - 1) { open(current + 1); $("fq-level-h").focus(); } });
   $("fq-restart").addEventListener("click", function () { open(current); });
   $("fq-reset").addEventListener("click", function () {
