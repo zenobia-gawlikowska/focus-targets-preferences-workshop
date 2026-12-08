@@ -3,9 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reduced motion – Focus, Targets &amp; Preferences</title>
+  <title>Motion Quest – Focus, Targets &amp; Preferences</title>
   <meta name="description" content="Copy-paste recipes for prefers-reduced-motion in CSS, Sass, Tailwind, JavaScript and HTML, and a tool that wraps your CSS for you.">
   <link rel="stylesheet" href="assets/style.css?v=2">
+  <style>
+    /* Class styles like .button { display: inline-block } would otherwise beat the hidden attribute. */
+    [hidden] { display: none !important; }
+    .fq-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .fq-score { font-size: 1.2rem; margin: 0; }
+    .fq-small { font: inherit; font-size: 0.9rem; min-height: 2.25rem; padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .fq-badges { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    .fq-badge { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+    .fq-badge.got { border: 2px solid var(--good-border); background: var(--good-bg); color: var(--text); }
+    .fq-badge-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; font-weight: 800; border: 3px solid currentColor; }
+    .fq-badge.got .fq-badge-mark { background: #f2b632; color: #1d1630; border-color: #1d1630; }
+    .fq-badge-text { display: grid; gap: 0.15rem; font-size: 0.88rem; }
+    .fq-badge-text strong { font-size: 1rem; }
+    .fq-map { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+    .fq-level-btn { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; text-align: left; font: inherit; font-size: 0.92rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .fq-level-btn[aria-current] { border: 2px solid var(--accent); font-weight: 700; }
+    .fq-level-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+    .fq-level-btn:focus-visible, .fq-small:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fq-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-weight: 700; }
+    .fq-medal { font-weight: 800; font-size: 0.8rem; }
+    .fq-medal.AA { color: var(--good-border); }
+    .fq-medal.AAA { color: #b07a00; }
+    #fq-level-h:focus, #fq-preview:focus { outline: none; }
+    .fq-warn { padding: 0.5rem 0.75rem; border-left: 4px solid var(--warn-border); background: var(--warn-bg); }
+    #fq-level-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fq-toast { font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--good-bg); border: 2px solid var(--good-border); }
+    .fq-note { font-size: 0.88rem; color: var(--muted); }
+    .fz-options { display: grid; gap: 0.4rem; }
+    .fz-option { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: start; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .fz-option:has(input:checked) { border: 2px solid var(--accent); background: var(--bg); }
+    .fz-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fz-option input { margin: 0.2rem 0 0; accent-color: var(--accent); }
+    .fz-option strong { display: block; font-size: 0.92rem; }
+    .fz-option code { display: block; white-space: pre-wrap; font-size: 0.78rem; color: var(--muted); }
+    .lab-controls fieldset { margin-bottom: 1rem; }
+    #mq-frame-wrap { position: relative; overflow: hidden; height: 24rem; border: 1px solid var(--border); border-radius: 8px; background: #fffdf8; }
+    #mq-preview { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fffdf8; }
+    #mq-preview-h:focus { outline: none; }
+    #mq-preview-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fz-sims { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-bottom: 0.75rem; }
+    .fz-sims fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem 0.75rem; margin: 0; }
+    .fz-sims legend { font-weight: 700; padding: 0 0.25rem; }
+    .fz-sims .what { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem; }
+    .fz-grid { min-width: 0; font-size: 0.9rem; }
+    .fz-grid tr.pass th, .fz-grid tr.pass td { background: var(--good-bg); }
+    .fz-grid tr.fail th, .fz-grid tr.fail td { background: var(--bad-bg); }
+    .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; max-height: 40vh; overflow: auto; }
+    @media (max-height: 50em) { .fq-cssbox { position: static; max-height: none; } }
+    .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .fq-cssbox pre { margin: 0; }
+    #fq-code { width: 100%; font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 0.6rem 4.5rem 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); resize: vertical; }
+    #fq-code:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -27,33 +80,89 @@
   </header>
 
   <main id="main" class="page wrap" tabindex="-1">
-    <h1>Reduced motion, without remembering the syntax</h1>
+    <h1>Motion Quest</h1>
     <p class="lede">
-      Every operating system has a “reduce motion” setting. Respecting it takes one media query.
-      Here it is in every flavour you might need, ready to copy, plus a tool that does it to your CSS for you.
+      Some people get dizzy, sick or a migraine from movement on screen, so they turn on <strong>reduce motion</strong>
+      in their system settings. Fix six pages, from easy to hard, so they calm down for those people and stay lively for everyone else.
     </p>
-
     <ul class="pg-summary" aria-live="polite">
-      <li>Reduced motion in your browser right now: <strong data-pref="motion">checking…</strong></li>
+      <li>Reduced motion in your browser right now: <strong data-pref="motion">checking…</strong> (the game doesn’t need it: it tests both settings for you)</li>
     </ul>
 
-    <section aria-labelledby="why">
-      <h2 id="why">Why it matters</h2>
-      <p>
-        For people with vestibular disorders, migraines or some cognitive conditions, movement on screen causes dizziness,
-        nausea and headaches. As many as 35% of US adults aged 40 and over have had some vestibular dysfunction
-        (<a href="https://vestibular.org/article/what-is-vestibular/about-vestibular-disorders/">Vestibular Disorders Association</a>).
-        Big movements are the problem: parallax, zooms, slides across the screen, spinning, autoplaying carousels.
-      </p>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it asks</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2.2.2 Pause, Stop, Hide</th><td>A</td><td>Anything that moves on its own for more than 5 seconds can be paused, stopped or hidden. This applies <em>whatever the user’s setting</em>.</td></tr>
-            <tr><th scope="row">2.3.1 Three Flashes or Below Threshold</th><td>A</td><td>Nothing flashes more than three times a second.</td></tr>
-            <tr><th scope="row">2.3.3 Animation from Interactions</th><td>AAA</td><td>Motion caused by the user (hover, scroll, click) can be turned off. Respecting <code>prefers-reduced-motion</code> is the usual way.</td></tr>
-          </tbody>
-        </table>
+    <section aria-labelledby="game-h">
+      <h2 id="game-h" class="visually-hidden">The game</h2>
+      <p>Pass a level at <strong>AA</strong> to unlock the next. <strong>AAA</strong> asks a bit more. Every change is tested twice: once as if the user has no preference, once with reduced motion on. Your score and badges are saved in this browser until you press “Start the game again”.</p>
+      <p class="fq-warn" id="fq-storage" hidden>Your browser isn’t letting this page save, so your score will be lost when you reload (private windows often do this).</p>
+
+      <div class="fq-top">
+        <p class="fq-score">Score: <strong id="fq-score">0</strong> / <span id="fq-max">0</span></p>
+        <button type="button" class="fq-small" id="fq-reset">Start the game again</button>
+      </div>
+      <h3 class="visually-hidden">Badges</h3>
+      <ul class="fq-badges" id="fq-badges"></ul>
+
+      <nav aria-label="Levels">
+        <ol class="fq-map" id="fq-map"></ol>
+      </nav>
+
+      <div class="lab">
+        <div class="lab-panel lab-controls">
+          <h3 id="fq-level-h" tabindex="-1">Level</h3>
+          <p id="fq-story"></p>
+          <div id="fq-controls"></div>
+          <details id="fq-hint-box">
+            <summary>Need a hint?</summary>
+            <p id="fq-hint"></p>
+          </details>
+          <p><button type="button" class="fq-small" id="fq-restart">Restart this level</button></p>
+        </div>
+
+        <div class="lab-panel">
+          <h3 id="mq-preview-h" tabindex="-1">Preview</h3>
+          <div class="fz-sims">
+            <fieldset>
+              <legend>Show the page as if the user has</legend>
+              <p class="what">Like the “Reduce motion” switch in macOS, Windows, iOS or Android</p>
+              <div class="lab-choices">
+                <label><input type="radio" name="mq-pref" value="no-preference" checked> No preference</label>
+                <label><input type="radio" name="mq-pref" value="reduce"> Reduced motion on</label>
+              </div>
+            </fieldset>
+          </div>
+          <div id="mq-frame-wrap">
+            <iframe id="mq-preview" title="Preview of the level’s page" sandbox="allow-same-origin"></iframe>
+          </div>
+          <p class="pg-hint">Hover the cards to see hover motion. The “Pause animations” checkbox in the preview works too.
+            <button type="button" class="fq-small" id="mq-replay">Replay</button></p>
+          <p id="mq-moving" aria-live="polite"></p>
+
+          <h4 id="mq-grid-h">What moves</h4>
+          <p class="pg-hint">Tested in both settings after every change. “Show” puts that setting in the preview.</p>
+          <div class="table-scroll">
+            <table class="fz-grid" aria-labelledby="mq-grid-h">
+              <thead><tr><th scope="col">Setting</th><th scope="col">Moving on its own</th><th scope="col">Card on hover</th><th scope="col">Scrolling</th><th scope="col"><span class="visually-hidden">Show</span></th></tr></thead>
+              <tbody id="mq-grid"></tbody>
+            </table>
+          </div>
+
+          <p class="fq-toast" id="fq-toast" role="status" hidden></p>
+          <h4 id="fq-goals-h">Goals</h4>
+          <ul class="verdicts" id="fq-goals" aria-labelledby="fq-goals-h"></ul>
+          <p id="fq-status" role="status"></p>
+          <p><button type="button" class="button" id="fq-next" disabled>Next level →</button></p>
+          <p class="fq-toast" id="fq-end" hidden></p>
+        </div>
+      </div>
+
+      <div class="fq-cssbox" aria-labelledby="fq-css-h" role="region">
+        <h3 id="fq-css-h">Your CSS so far</h3>
+        <div class="code-box">
+          <label for="fq-code" class="visually-hidden">Your CSS so far</label>
+          <textarea id="fq-code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="8" aria-describedby="fq-code-hint fq-code-status"></textarea>
+          <button type="button" class="copy-btn" data-copy-value="fq-code">Copy</button>
+          <p class="pg-hint" id="fq-code-hint">Prefer typing? Edit the CSS here: it’s tested exactly as you write it, and the options follow when your CSS matches one.</p>
+          <p class="pg-hint" id="fq-code-status" role="status"></p>
+        </div>
       </div>
     </section>
 
@@ -85,7 +194,7 @@
     </section>
 
     <section aria-labelledby="tool-h" class="mo-tool">
-      <h2 id="tool-h">Wrap my CSS</h2>
+      <h2 id="tool-h">Toolbox: wrap my CSS</h2>
       <p>
         Paste your CSS. The tool finds animations, transitions and smooth scrolling and moves them into the media query.
         Everything else stays where it was. Then preview the result with motion allowed and with reduced motion.
@@ -272,6 +381,26 @@ body:has(#pause:checked) .ticker {
       </ul>
     </section>
 
+    <section aria-labelledby="why">
+      <h2 id="why">Why it matters</h2>
+      <p>
+        For people with vestibular disorders, migraines or some cognitive conditions, movement on screen causes dizziness,
+        nausea and headaches. As many as 35% of US adults aged 40 and over have had some vestibular dysfunction
+        (<a href="https://vestibular.org/article/what-is-vestibular/about-vestibular-disorders/">Vestibular Disorders Association</a>).
+        Big movements are the problem: parallax, zooms, slides across the screen, spinning, autoplaying carousels.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it asks</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2.2.2 Pause, Stop, Hide</th><td>A</td><td>Anything that moves on its own for more than 5 seconds can be paused, stopped or hidden. This applies <em>whatever the user’s setting</em>.</td></tr>
+            <tr><th scope="row">2.3.1 Three Flashes or Below Threshold</th><td>A</td><td>Nothing flashes more than three times a second.</td></tr>
+            <tr><th scope="row">2.3.3 Animation from Interactions</th><td>AAA</td><td>Motion caused by the user (hover, scroll, click) can be turned off. Respecting <code>prefers-reduced-motion</code> is the usual way.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section aria-labelledby="test">
       <h2 id="test">How to test it</h2>
       <ol>
@@ -281,28 +410,6 @@ body:has(#pause:checked) .ticker {
         <li><strong>Use the checks panel</strong> (Motion tab) from the <a href="index.html#check">workshop page</a>: it lists what’s still animating.</li>
         <li><strong>Automate</strong>: Playwright’s <code>page.emulateMedia({ reducedMotion: "reduce" })</code> plus <code>document.getAnimations()</code>. See <code>tests/reduced-motion.spec.ts</code>.</li>
       </ol>
-    </section>
-
-    <section aria-labelledby="ex">
-      <h2 id="ex">Exercises</h2>
-      <ul class="cards">
-        <li>
-          <h3>1. Wrap the example</h3>
-          <p>Run the example CSS through “Wrap my CSS” and switch the preview between the two settings. What still moves with reduced motion on?</p>
-        </li>
-        <li>
-          <h3>2. Your own CSS</h3>
-          <p>Paste a stylesheet from a product you work on. How many motion rules did it find? Would you keep any of them?</p>
-        </li>
-        <li>
-          <h3>3. Fade, don’t fly</h3>
-          <p>Try the “quick fade” option. Which animations look better as a fade than not at all?</p>
-        </li>
-        <li>
-          <h3>4. The cinema page</h3>
-          <p>Fix the motion starter in the <a href="exercises/playground.html?page=motion-start.html">playground</a>: wrap the motion and show the pause control.</p>
-        </li>
-      </ul>
     </section>
   </main>
 
@@ -315,6 +422,9 @@ body:has(#pause:checked) .ticker {
     </div>
   </footer>
   <script src="assets/prefs.js?v=1"></script>
-  <script src="assets/motion-lab.js?v=1"></script>
+  <script>window.FTP_NO_UI = true;</script>
+  <script src="assets/inspector.js?v=3"></script>
+  <script src="assets/motion-lab.js?v=2"></script>
+  <script src="assets/motion-game.js?v=1"></script>
 </body>
 </html>
