@@ -117,12 +117,17 @@
 
   // ---------- progress ----------
   function loadProgress() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  function saveProgress() { try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
+  function saveProgress() {
+    try { localStorage.setItem(KEY, JSON.stringify(progress)); }
+    catch (e) { var w = document.getElementById("fq-storage"); if (w) w.hidden = false; }
+  }
   var progress = loadProgress(); // { levelId: { AA: true, AAA: true, bonus: true } }
   var current = 0, state = {};
 
   function unlocked(i) { return i === 0 || (progress[LEVELS[i - 1].id] || {}).AA || (progress[LEVELS[i].id] || {}).AA; }
+  // The score only ever goes up, and is stored with the progress, until the game is reset.
   function score() {
+    if (typeof progress._score === "number") return progress._score;
     return LEVELS.reduce(function (t, l) { var p = progress[l.id] || {}; return t + (p.AA ? POINTS.AA : 0) + (p.AAA ? POINTS.AAA : 0) + (p.bonus ? POINTS.bonus : 0); }, 0);
   }
   function badgeEarned(id) {
@@ -255,6 +260,79 @@
     ].concat(L.mode === "sticky" ? [] : []).filter(function () { return head; });
   }
 
+  // "Any colour": a colour picker next to the swatches.
+  function customColour(key, radioName) {
+    var lab = el("label");
+    var pick = el("input", { type: "color", "aria-label": key === "oc" ? "Any outline colour" : "Any ring colour" });
+    pick.value = state[key];
+    pick.style.cssText = "width:2rem;height:1.5rem;padding:0;border:0;background:none";
+    pick.addEventListener("input", function () {
+      state[key] = pick.value;
+      document.querySelectorAll("[name=" + radioName + "]").forEach(function (r) { r.checked = r.value === pick.value; });
+      evaluate();
+    });
+    lab.appendChild(pick);
+    lab.appendChild(document.createTextNode("Any colour"));
+    return lab;
+  }
+
+  // ---------- contrast checker ----------
+  function rate(r) {
+    if (r >= 7) return { cls: "pass", stars: "★★★", word: "Excellent" };
+    if (r >= 4.5) return { cls: "pass", stars: "★★", word: "Strong" };
+    if (r >= 3) return { cls: "pass", stars: "★", word: "Passes (3:1)" };
+    if (r >= 2) return { cls: "warn", stars: "", word: "Too faint" };
+    return { cls: "fail", stars: "", word: "Invisible" };
+  }
+
+  function renderContrast(L) {
+    var box = $("fq-contrast-box"), body = $("fq-contrast");
+    box.hidden = L.kind !== "outline";
+    if (box.hidden) return;
+    body.textContent = "";
+    var pairs = [];
+    var bgName = L.bgName.charAt(0).toUpperCase() + L.bgName.slice(1);
+    var bgList = L.bg.length > 1 ? L.bg : [L.bg[0]];
+    if (state.ow > 0) {
+      // With a ring outside it, the outline no longer touches the background.
+      if (!state.halo) bgList.forEach(function (c, i) {
+        pairs.push(["Outline", state.oc, bgList.length > 1 ? "Photo, part " + (i + 1) : bgName, c]);
+      });
+      pairs.push(["Outline", state.oc, "Button", L.btn]);
+    }
+    if (state.halo) {
+      bgList.forEach(function (c, i) {
+        pairs.push(["Ring", state.hc, bgList.length > 1 ? "Photo, part " + (i + 1) : bgName, c]);
+      });
+      if (state.ow > 0) pairs.push(["Outline", state.oc, "Ring", state.hc]);
+    }
+    if (!pairs.length) {
+      var tr0 = el("tr"); var td0 = el("td", { colspan: "4" }, "No outline yet: turn the width up to see its contrast.");
+      tr0.appendChild(td0); body.appendChild(tr0); return;
+    }
+    pairs.forEach(function (pr) {
+      var r = ratio(pr[1], pr[3]), rt = rate(r);
+      var tr = el("tr", { class: rt.cls });
+      var a = el("td"); var sa = el("span", { class: "swatch", "aria-hidden": "true" }); sa.style.background = pr[1];
+      a.appendChild(sa); a.appendChild(document.createTextNode(" " + pr[0] + " " + pr[1]));
+      var b = el("td"); var sb = el("span", { class: "swatch", "aria-hidden": "true" }); sb.style.background = pr[3];
+      b.appendChild(sb); b.appendChild(document.createTextNode(" " + pr[2] + " " + pr[3]));
+      tr.appendChild(a); tr.appendChild(b);
+      tr.appendChild(el("td", null, fmt(r)));
+      tr.appendChild(el("td", null, rt.word + (rt.stars ? " " + rt.stars : "")));
+      body.appendChild(tr);
+    });
+    // Which pair actually matters for this setup?
+    var inset = state.ow > 0 && state.oo + state.ow <= 0;
+    $("fq-contrast-tip").textContent = inset
+      ? "Your outline is inset, so “Outline against Button” is the one that counts."
+      : state.halo
+        ? "With two rings, each part of the background needs one ring that stands out against it, or the two rings need 3:1 between them."
+        : state.ow > 0
+          ? "Your outline sits outside the button, so the background rows are the ones that count."
+          : "";
+  }
+
   // ---------- rendering ----------
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -336,6 +414,7 @@
         lab.appendChild(r); lab.appendChild(dot); lab.appendChild(document.createTextNode(sw[1]));
         ch.appendChild(lab);
       });
+      ch.appendChild(customColour("oc", "fq-oc"));
       fs.appendChild(ch);
       box.appendChild(fs);
     } else if (L.lockedColour) {
@@ -367,6 +446,7 @@
         l2.appendChild(r); l2.appendChild(dot); l2.appendChild(document.createTextNode(sw[1]));
         ch2.appendChild(l2);
       });
+      ch2.appendChild(customColour("hc", "fq-hc"));
       fs2.appendChild(ch2);
       box.appendChild(fs2);
       addRange("hw", "Ring width", 1, 8, "px");
@@ -445,14 +525,16 @@
       list.appendChild(li);
     });
     $("fq-code").textContent = cssFor(L);
+    renderContrast(L);
 
     // Record and celebrate new achievements.
     var p = progress[L.id] = progress[L.id] || {};
     var news = [];
     var before = BADGES.filter(function (b) { return badgeEarned(b.id); }).map(function (b) { return b.id; });
-    if (aa && !p.AA) { p.AA = true; news.push("AA medal (+" + POINTS.AA + ")"); }
-    if (aaa && !p.AAA) { p.AAA = true; news.push("AAA medal (+" + POINTS.AAA + ")"); }
-    if (bonus && !p.bonus) { p.bonus = true; news.push("bonus star (+" + POINTS.bonus + ")"); }
+    if (typeof progress._score !== "number") progress._score = score();
+    if (aa && !p.AA) { p.AA = true; progress._score += POINTS.AA; news.push("AA medal (+" + POINTS.AA + ")"); }
+    if (aaa && !p.AAA) { p.AAA = true; progress._score += POINTS.AAA; news.push("AAA medal (+" + POINTS.AAA + ")"); }
+    if (bonus && !p.bonus) { p.bonus = true; progress._score += POINTS.bonus; news.push("bonus star (+" + POINTS.bonus + ")"); }
     BADGES.forEach(function (b) { if (badgeEarned(b.id) && before.indexOf(b.id) < 0) news.push("badge: " + b.title); });
     if (news.length) {
       saveProgress();
@@ -484,7 +566,7 @@
   $("fq-restart").addEventListener("click", function () { open(current); });
   $("fq-reset").addEventListener("click", function () {
     if (!confirm("Forget all medals and badges and start again?")) return;
-    progress = {}; saveProgress(); renderBadges(); open(0);
+    progress = { _score: 0 }; saveProgress(); renderBadges(); open(0);
   });
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
