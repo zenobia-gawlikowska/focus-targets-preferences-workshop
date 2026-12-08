@@ -3,9 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Font size – Focus, Targets &amp; Preferences</title>
-  <meta name="description" content="Interactive lab: what happens to px, rem and vw layouts when users change the browser's default font size, and how that differs from zoom.">
+  <title>Font Quest – Focus, Targets &amp; Preferences</title>
+  <meta name="description" content="A game in six levels: make a page follow the user's font size setting and survive zoom, with simulators for both.">
   <link rel="stylesheet" href="assets/style.css?v=2">
+  <style>
+    /* Class styles like .button { display: inline-block } would otherwise beat the hidden attribute. */
+    [hidden] { display: none !important; }
+    .fq-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .fq-score { font-size: 1.2rem; margin: 0; }
+    .fq-small { font: inherit; font-size: 0.9rem; min-height: 2.25rem; padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .fq-badges { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    .fq-badge { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+    .fq-badge.got { border: 2px solid var(--good-border); background: var(--good-bg); color: var(--text); }
+    .fq-badge-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; font-weight: 800; border: 3px solid currentColor; }
+    .fq-badge.got .fq-badge-mark { background: #f2b632; color: #1d1630; border-color: #1d1630; }
+    .fq-badge-text { display: grid; gap: 0.15rem; font-size: 0.88rem; }
+    .fq-badge-text strong { font-size: 1rem; }
+    .fq-map { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+    .fq-level-btn { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; text-align: left; font: inherit; font-size: 0.92rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .fq-level-btn[aria-current] { border: 2px solid var(--accent); font-weight: 700; }
+    .fq-level-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+    .fq-level-btn:focus-visible, .fq-small:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fq-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-weight: 700; }
+    .fq-medal { font-weight: 800; font-size: 0.8rem; }
+    .fq-medal.AA { color: var(--good-border); }
+    .fq-medal.AAA { color: #b07a00; }
+    #fq-level-h:focus, #fq-preview:focus { outline: none; }
+    .fq-warn { padding: 0.5rem 0.75rem; border-left: 4px solid var(--warn-border); background: var(--warn-bg); }
+    #fq-level-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fq-toast { font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--good-bg); border: 2px solid var(--good-border); }
+    .fq-note { font-size: 0.88rem; color: var(--muted); }
+    .fz-options { display: grid; gap: 0.4rem; }
+    .fz-option { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: start; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .fz-option:has(input:checked) { border: 2px solid var(--accent); background: var(--bg); }
+    .fz-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fz-option input { margin: 0.2rem 0 0; accent-color: var(--accent); }
+    .fz-option strong { display: block; font-size: 0.92rem; }
+    .fz-option code { display: block; white-space: pre-wrap; font-size: 0.78rem; color: var(--muted); }
+    .lab-controls fieldset { margin-bottom: 1rem; }
+    #fz-frame-wrap { position: relative; overflow: hidden; height: 22rem; border: 1px solid var(--border); border-radius: 8px; background: #fffdf8; }
+    #fz-preview { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fffdf8; }
+    #fz-preview-h:focus { outline: none; }
+    #fz-preview-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fz-sims { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-bottom: 0.75rem; }
+    .fz-sims fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem 0.75rem; margin: 0; }
+    .fz-sims legend { font-weight: 700; padding: 0 0.25rem; }
+    .fz-sims .what { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem; }
+    .fz-grid { min-width: 0; font-size: 0.9rem; }
+    .fz-grid tr.pass th, .fz-grid tr.pass td { background: var(--good-bg); }
+    .fz-grid tr.fail th, .fz-grid tr.fail td { background: var(--bad-bg); }
+    .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; max-height: 40vh; overflow: auto; }
+    @media (max-height: 50em) { .fq-cssbox { position: static; max-height: none; } }
+    .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .fq-cssbox pre { margin: 0; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,9 +67,9 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="focus.html">Focus outlines</a></li>
-          <li><a href="target-size.html">Target size</a></li>
           <li><a href="font-size.html" aria-current="page">Font size</a></li>
           <li><a href="motion.html">Reduced motion</a></li>
+          <li><a href="target-size.html">Target size</a></li>
           <li><a href="index.html#exercises">Exercises</a></li>
           <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
         </ul>
@@ -27,205 +78,126 @@
   </header>
 
   <main id="main" class="page wrap" tabindex="-1">
-    <h1>Font size: the user’s setting, not ours</h1>
+    <h1>Font Quest</h1>
     <p class="lede">
-      Browsers have two ways to make text bigger, and they work very differently.
-      A page can pass one and fail the other, and most teams only ever test zoom.
+      People make text bigger in two ways: the browser’s <strong>font size setting</strong>, or <strong>zoom</strong>.
+      Fix six pages, from easy to hard, so they survive both. Each page falls apart a little more than the last.
     </p>
 
-    <section aria-labelledby="two">
-      <h2 id="two">Zoom and font size are not the same thing</h2>
-      <div class="two-col">
-        <div class="callout good">
-          <p><strong>Zoom</strong> (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>+</kbd>)</p>
-          <ul>
-            <li>Makes <em>everything</em> bigger: text, boxes, images, borders, px values.</li>
-            <li>The viewport gets narrower in CSS pixels. At 200% on a 1280px window, the page thinks it’s 640px wide, so media queries switch to the mobile layout.</li>
-            <li>Works on almost every page, because it scales px too.</li>
-            <li>Set per site; people have to do it again on every site.</li>
-          </ul>
-        </div>
-        <div class="callout">
-          <p><strong>Default font size</strong> (browser settings)</p>
-          <ul>
-            <li>Changes only how big <code>1rem</code> (and <code>1em</code>, <code>100%</code>, <code>medium</code>) is. Nothing set in px changes.</li>
-            <li>The viewport stays the same width, so the layout has to fit bigger text in the same space.</li>
-            <li>Only works if the page lets it: <code>html { font-size: 16px }</code> switches it off.</li>
-            <li>Set once for every site. Many people with low vision use it instead of zoom, so pages keep their normal layout.</li>
-          </ul>
-        </div>
+    <div class="two-col">
+      <div class="callout good">
+        <p><strong>Zoom</strong> (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>+</kbd>) makes everything bigger, px included, and the page gets narrower in CSS px. At 200% a 640px window acts like a 320px phone. Works on almost every page.</p>
       </div>
-      <p>
-        <strong>What WCAG says:</strong> 1.4.4 Resize Text (AA) asks that text can go to 200% without losing content or function.
-        Zoom usually covers that, so ignoring the font size setting isn’t a failure on its own. But it ignores a choice the
-        user made, and the moment text <em>does</em> grow, fixed-size boxes cut it off. Related: 1.4.10 Reflow (content fits
-        320 CSS px without sideways scrolling) and 1.4.12 Text Spacing.
-      </p>
-    </section>
-
-    <section aria-labelledby="lab-h">
-      <h2 id="lab-h">The font size lab</h2>
-      <p>
-        The same little page, built four ways. Pick a browser font size and a zoom level, and see what happens.
-        The previews simulate both settings, so you don’t have to change your browser.
-      </p>
-
-      <form class="lab-panel lab-controls" id="fz-form" aria-labelledby="fz-controls-h">
-        <h3 id="fz-controls-h" class="visually-hidden">Settings</h3>
-        <div class="two-col">
-          <fieldset>
-            <legend>Browser default font size</legend>
-            <div class="lab-choices">
-              <label><input type="radio" name="fz-def" value="12"> 12px (Small)</label>
-              <label><input type="radio" name="fz-def" value="16" checked> 16px (Medium, the standard)</label>
-              <label><input type="radio" name="fz-def" value="20"> 20px (Large)</label>
-              <label><input type="radio" name="fz-def" value="24"> 24px (Very large)</label>
-              <label><input type="radio" name="fz-def" value="32"> 32px</label>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Zoom</legend>
-            <div class="lab-choices">
-              <label><input type="radio" name="fz-zoom" value="1" checked> 100%</label>
-              <label><input type="radio" name="fz-zoom" value="1.5"> 150%</label>
-              <label><input type="radio" name="fz-zoom" value="2"> 200%</label>
-              <label><input type="radio" name="fz-zoom" value="3"> 300%</label>
-            </div>
-          </fieldset>
-        </div>
-        <p id="fz-summary" aria-live="polite"></p>
-      </form>
-
-      <div class="fz-previews" id="fz-previews"></div>
-    </section>
-
-    <section aria-labelledby="units">
-      <h2 id="units">Which units follow which setting</h2>
-      <div class="table-scroll">
-        <table class="unit-table">
-          <thead><tr><th scope="col">You write</th><th scope="col">Grows with the font size setting?</th><th scope="col">Grows with zoom?</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><code>font-size: 16px</code></th><td>✗ No</td><td>✓ Yes</td></tr>
-            <tr><th scope="row"><code>font-size: 1rem</code>, <code>1em</code>, <code>100%</code></th><td>✓ Yes</td><td>✓ Yes</td></tr>
-            <tr><th scope="row"><code>html { font-size: 16px }</code> + rem</th><td>✗ No: every rem is now 16px</td><td>✓ Yes</td></tr>
-            <tr><th scope="row"><code>html { font-size: 62.5% }</code> + rem</th><td>✓ Yes (1rem is 10px at the standard size)</td><td>✓ Yes</td></tr>
-            <tr><th scope="row"><code>font-size: 4vw</code></th><td>✗ No</td><td>✗ <strong>No</strong>: zoom makes the viewport narrower, so vw text stays the same size. Fails 1.4.4.</td></tr>
-            <tr><th scope="row"><code>clamp(1rem, 0.9rem + 0.5vw, 1.5rem)</code></th><td>✓ Yes</td><td>✓ Mostly (the rem parts grow)</td></tr>
-            <tr><th scope="row"><code>@media (min-width: 800px)</code></th><td>✗ Doesn’t react</td><td>✓ Reacts</td></tr>
-            <tr><th scope="row"><code>@media (min-width: 50em)</code></th><td>✓ Reacts (em in media queries is the user’s default size)</td><td>✓ Reacts</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="fails">
-      <h2 id="fails">The failing scenarios</h2>
-      <h3>1. You can’t change the font size at all</h3>
-      <ul>
-        <li><code>html { font-size: 16px }</code> or <code>body { font-size: 16px }</code>: the setting is switched off for the whole page.</li>
-        <li>Every <code>font-size</code> in px: the setting has nothing to work on.</li>
-        <li><code>font-size: 4vw</code> or similar: follows the window width only. Doesn’t grow with zoom either.</li>
-      </ul>
-      <h3>2. The change destroys the layout</h3>
-      <ul>
-        <li><code>height</code> plus <code>overflow: hidden</code> on anything with text: the text grows, the box doesn’t, the rest is cut off.</li>
-        <li><code>white-space: nowrap</code> on navigation and buttons: they run off the side of the screen.</li>
-        <li>Fixed widths in px for sidebars, cards and columns: words stick out of their boxes or wrap one per line.</li>
-        <li>Breakpoints in px: the layout keeps three columns while the text inside doubles.</li>
-        <li><code>line-height</code> in px: big text, lines on top of each other.</li>
-      </ul>
       <div class="callout">
-        <p>
-          <strong>The trap:</strong> fix the units first and the layout bugs <em>appear</em>. They were there all along,
-          hidden because the text couldn’t grow. Fix both together.
-        </p>
+        <p><strong>The font size setting</strong> only changes what <code>1rem</code> is. Nothing in px grows, and the window stays just as wide, so bigger text has to fit in the same space. Many people with low vision set it once for every site.</p>
+      </div>
+    </div>
+
+    <section aria-labelledby="game-h">
+      <h2 id="game-h" class="visually-hidden">The game</h2>
+      <p>Pass a level at <strong>AA</strong> (works at a 32px font size and at 200% zoom) to unlock the next. <strong>AAA</strong> means it still works at 48px and 300%. Your score and badges are saved in this browser until you press “Start the game again”.</p>
+      <p class="fq-warn" id="fq-storage" hidden>Your browser isn’t letting this page save, so your score will be lost when you reload (private windows often do this).</p>
+
+      <div class="fq-top">
+        <p class="fq-score">Score: <strong id="fq-score">0</strong> / <span id="fq-max">0</span></p>
+        <button type="button" class="fq-small" id="fq-reset">Start the game again</button>
+      </div>
+      <h3 class="visually-hidden">Badges</h3>
+      <ul class="fq-badges" id="fq-badges"></ul>
+
+      <nav aria-label="Levels">
+        <ol class="fq-map" id="fq-map"></ol>
+      </nav>
+
+      <div class="lab">
+        <div class="lab-panel lab-controls">
+          <h3 id="fq-level-h" tabindex="-1">Level</h3>
+          <p id="fq-story"></p>
+          <div id="fq-controls"></div>
+          <details id="fq-hint-box">
+            <summary>Need a hint?</summary>
+            <p id="fq-hint"></p>
+          </details>
+          <p><button type="button" class="fq-small" id="fq-restart">Restart this level</button></p>
+        </div>
+
+        <div class="lab-panel">
+          <h3 id="fz-preview-h" tabindex="-1">Preview</h3>
+          <div class="fz-sims">
+            <fieldset>
+              <legend>Browser font size setting</legend>
+              <p class="what">Like Chrome: Settings → Appearance → Font size</p>
+              <div class="lab-choices">
+                <label><input type="radio" name="fz-def" value="16" checked> 16px (standard)</label>
+                <label><input type="radio" name="fz-def" value="24"> 24px</label>
+                <label><input type="radio" name="fz-def" value="32"> 32px</label>
+                <label><input type="radio" name="fz-def" value="48"> 48px</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Zoom</legend>
+              <p class="what">Like pressing Ctrl / Cmd and +</p>
+              <div class="lab-choices">
+                <label><input type="radio" name="fz-zoom" value="1" checked> 100%</label>
+                <label><input type="radio" name="fz-zoom" value="2"> 200%</label>
+                <label><input type="radio" name="fz-zoom" value="3"> 300%</label>
+              </div>
+            </fieldset>
+          </div>
+          <div id="fz-frame-wrap">
+            <iframe id="fz-preview" title="Preview of the level’s page" sandbox="allow-same-origin" tabindex="-1"></iframe>
+          </div>
+          <p class="pg-hint" id="fz-sim-note"></p>
+          <ul class="verdicts" id="fz-sim-out" aria-live="polite"></ul>
+
+          <h4 id="fz-grid-h">Test results</h4>
+          <p class="pg-hint">Every change is tested at all five sizes. “Show” puts that size in the preview.</p>
+          <div class="table-scroll">
+            <table class="fz-grid" aria-labelledby="fz-grid-h">
+              <thead><tr><th scope="col">Test</th><th scope="col">Card text on screen</th><th scope="col">Nothing cut off</th><th scope="col">No sideways scroll</th><th scope="col"><span class="visually-hidden">Show</span></th></tr></thead>
+              <tbody id="fz-grid"></tbody>
+            </table>
+          </div>
+
+          <p class="fq-toast" id="fq-toast" role="status" hidden></p>
+          <h4 id="fq-goals-h">Goals</h4>
+          <ul class="verdicts" id="fq-goals" aria-labelledby="fq-goals-h"></ul>
+          <p id="fq-status" role="status"></p>
+          <p><button type="button" class="button" id="fq-next" disabled>Next level →</button></p>
+          <p class="fq-toast" id="fq-end" hidden></p>
+        </div>
+      </div>
+
+      <div class="fq-cssbox" aria-labelledby="fq-css-h" role="region">
+        <h3 id="fq-css-h">Your CSS so far</h3>
+        <div class="code-box">
+          <pre><code id="fq-code"></code></pre>
+          <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="build">
-      <h2 id="build">How to build it</h2>
-      <div class="two-col">
-        <div>
-          <h4>Don’t</h4>
-<pre><code>html { font-size: 16px; }
-.button {
-  font-size: 14px;
-  height: 32px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-@media (max-width: 760px) { … }</code></pre>
-        </div>
-        <div>
-          <h4>Do</h4>
-<pre><code>/* no font-size on html */
-.button {
-  font-size: 0.875rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
-}
-@media (max-width: 47.5em) { … }</code></pre>
-        </div>
-      </div>
-      <ul>
-        <li>Font sizes in <code>rem</code>. Spacing around text in <code>em</code> or <code>rem</code>.</li>
-        <li><code>min-height</code> and padding instead of <code>height</code>. No <code>overflow: hidden</code> on boxes with text.</li>
-        <li>Let things wrap: <code>flex-wrap: wrap</code>, no <code>nowrap</code> on navigation.</li>
-        <li>Layouts that fit what’s there: <code>grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr))</code>.</li>
-        <li>Breakpoints in em, so they switch when the text gets big, not only when the window gets small.</li>
-        <li>Fluid type: always include rem in <code>clamp()</code>, never vw alone.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="test">
-      <h2 id="test">How to test it in a real browser</h2>
+    <section aria-labelledby="real-h">
+      <h2 id="real-h">Now try it in a real browser</h2>
       <ol>
-        <li><strong>Chrome / Edge:</strong> Settings → Appearance → Font size → <em>Very large</em>. <strong>Firefox:</strong> Settings → General → Fonts → Size → 24 or more, or tick <em>Zoom text only</em>. <strong>Safari:</strong> hold <kbd>Option</kbd> in the View menu → Make Text Bigger. All the steps are on the <a href="cheatsheet.html#font-size">cheat sheet</a>.</li>
-        <li><strong>Reload the page.</strong> Did the text grow? Is anything cut off, overlapping, or off the side?</li>
-        <li><strong>Then try zoom</strong> at 200% and 400%, and a 320px-wide window (1.4.10 Reflow).</li>
-        <li><strong>Use the checks panel</strong> (Text size tab) from the <a href="index.html#check">workshop page</a>: it tells you whether the page follows your setting and finds clipped text.</li>
-        <li><strong>Automate it</strong>: Chromium can change the default font size in tests. See <code>tests/font-size.spec.ts</code>.</li>
+        <li><strong>Chrome / Edge:</strong> Settings → Appearance → Font size → <em>Very large</em>. <strong>Firefox:</strong> Settings → Fonts → Size → 24 or more. More on the <a href="cheatsheet.html#font-size">cheat sheet</a>.</li>
+        <li>Reload a page you work on. Did the text grow? Is anything cut off, overlapping or off the side?</li>
+        <li>Then try zoom at 200% and 400%.</li>
       </ol>
       <ul class="pg-summary" aria-live="polite">
         <li>Your default font size right now: <strong data-pref="font">checking…</strong></li>
-      </ul>
-      <p>Put your font size back when you’re done.</p>
-    </section>
-
-    <section aria-labelledby="ex">
-      <h2 id="ex">Exercises</h2>
-      <ul class="cards">
-        <li>
-          <h3>1. Setting or zoom?</h3>
-          <p>Set the font size to 24px. Which versions grow? Now set it back and zoom to 150% instead. Why does “px everywhere” suddenly look fine?</p>
-        </li>
-        <li>
-          <h3>2. The trap</h3>
-          <p>Compare “px everywhere” and “rem text, px boxes” at 24px. Which is worse for the user: text that doesn’t grow, or text that grows and gets cut off?</p>
-        </li>
-        <li>
-          <h3>3. vw text</h3>
-          <p>Try the vw version at 300% zoom. Does the text get any bigger? Which WCAG criterion does that fail?</p>
-        </li>
-        <li>
-          <h3>4. For real</h3>
-          <p>Change your browser’s font size and open the <a href="exercises/broken.html">broken</a> and <a href="exercises/fixed.html">fixed</a> cinema pages. Then fix the font size starter in the <a href="exercises/playground.html?page=font-start.html">playground</a>.</p>
-        </li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>
-        Workshop material on focus, target size and user preferences.
-        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
-      </p>
+      <p>Workshop material on focus, target size and user preferences. Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.</p>
     </div>
   </footer>
   <script>window.FTP_NO_UI = true;</script>
-  <script src="assets/inspector.js?v=2"></script>
+  <script src="assets/inspector.js?v=3"></script>
   <script src="assets/prefs.js?v=1"></script>
-  <script src="assets/font-lab.js?v=1"></script>
+  <script src="assets/font-game.js?v=2"></script>
 </body>
 </html>

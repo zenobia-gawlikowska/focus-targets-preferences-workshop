@@ -495,7 +495,8 @@
           return r.width > 0 && (r.bottom > pr.bottom + 1 || r.top < pr.top - 1 || r.right > pr.right + 1 || r.left < pr.left - 1);
         });
         if (cut && !seen.has(p)) { seen.add(p); out.push(p); }
-        break;
+        if (cut) break;
+        // Not cut here: an outer box with overflow: hidden might still cut it.
       }
     }
     return out;
