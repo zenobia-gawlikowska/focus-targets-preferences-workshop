@@ -3,23 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Target size – Focus, Targets &amp; Preferences</title>
-  <meta name="description" content="Interactive lab: WCAG 2.5.8 Target Size (Minimum), the 24px circle spacing exception, and how to make hit areas bigger.">
+  <title>Target Quest – Focus, Targets &amp; Preferences</title>
+  <meta name="description" content="A game in six levels: make every target big enough or far enough apart (WCAG 2.5.8), on desktop and on a phone.">
   <link rel="stylesheet" href="assets/style.css?v=2">
   <style>
-    .ts-stage { position: relative; overflow-x: auto; background: #fbfaf7; border: 1px solid var(--border); border-radius: var(--radius); padding: 7rem 1.5rem; display: flex; justify-content: center; align-items: center; min-height: 10rem; color-scheme: light; overflow: hidden; }
-    .ts-row { display: flex; align-items: center; }
-    .ts-target { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; flex: none; background: #1f5fa8; color: #fff; font: 700 0.7rem/1 system-ui, sans-serif; cursor: pointer; }
-    .ts-target.big { background: #2e5d3a; padding: 0 0.9rem; }
-    .ts-target svg { width: 70%; height: 70%; fill: currentColor; }
-    .ts-target:focus-visible { outline: 3px solid #1d1630; outline-offset: 2px; }
-    .ts-target.expanded::after { content: ""; position: absolute; inset: calc(var(--grow) * -1); }
-    .ts-overlay { position: absolute; inset: 0; pointer-events: none; }
-    .ts-overlay .circle { position: absolute; border-radius: 50%; border: 2px dashed; box-sizing: border-box; }
-    .ts-overlay .hit { position: absolute; border: 1.5px dotted #5f6b7a; box-sizing: border-box; }
-    .ts-overlay .tag { position: absolute; transform: translate(-50%, 0); font: 700 13px/1.2 system-ui, sans-serif; padding: 1px 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
-    .ts-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.9rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
-    .ts-legend li::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: -0.1rem; border: 2px dashed var(--c); }
+    /* Class styles like .button { display: inline-block } would otherwise beat the hidden attribute. */
+    [hidden] { display: none !important; }
+    .fq-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .fq-score { font-size: 1.2rem; margin: 0; }
+    .fq-small { font: inherit; font-size: 0.9rem; min-height: 2.25rem; padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .fq-badges { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    .fq-badge { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+    .fq-badge.got { border: 2px solid var(--good-border); background: var(--good-bg); color: var(--text); }
+    .fq-badge-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; font-weight: 800; border: 3px solid currentColor; }
+    .fq-badge.got .fq-badge-mark { background: #f2b632; color: #1d1630; border-color: #1d1630; }
+    .fq-badge-text { display: grid; gap: 0.15rem; font-size: 0.88rem; }
+    .fq-badge-text strong { font-size: 1rem; }
+    .fq-map { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+    .fq-level-btn { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; text-align: left; font: inherit; font-size: 0.92rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .fq-level-btn[aria-current] { border: 2px solid var(--accent); font-weight: 700; }
+    .fq-level-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+    .fq-level-btn:focus-visible, .fq-small:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fq-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-weight: 700; }
+    .fq-medal { font-weight: 800; font-size: 0.8rem; }
+    .fq-medal.AA { color: var(--good-border); }
+    .fq-medal.AAA { color: #b07a00; }
+    #fq-level-h:focus, #fq-preview:focus { outline: none; }
+    .fq-warn { padding: 0.5rem 0.75rem; border-left: 4px solid var(--warn-border); background: var(--warn-bg); }
+    #fq-level-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fq-toast { font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--good-bg); border: 2px solid var(--good-border); }
+    .fq-note { font-size: 0.88rem; color: var(--muted); }
+    .fz-options { display: grid; gap: 0.4rem; }
+    .fz-option { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: start; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .fz-option:has(input:checked) { border: 2px solid var(--accent); background: var(--bg); }
+    .fz-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fz-option input { margin: 0.2rem 0 0; accent-color: var(--accent); }
+    .fz-option strong { display: block; font-size: 0.92rem; }
+    .fz-option code { display: block; white-space: pre-wrap; font-size: 0.78rem; color: var(--muted); }
+    .lab-controls fieldset { margin-bottom: 1rem; }
+    #tq-frame-wrap { position: relative; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fffdf8; }
+    #tq-preview { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fffdf8; }
+    #tq-preview-h:focus { outline: none; }
+    #tq-preview-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .tq-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.88rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+    .tq-legend li::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; vertical-align: -0.1rem; border: 2px solid var(--c); }
+    .fz-sims { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); margin-bottom: 0.75rem; }
+    .fz-sims fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem 0.75rem; margin: 0; }
+    .fz-sims legend { font-weight: 700; padding: 0 0.25rem; }
+    .fz-sims .what { font-size: 0.82rem; color: var(--muted); margin: 0 0 0.4rem; }
+    .fz-grid { min-width: 0; font-size: 0.9rem; }
+    .fz-grid tr.pass th, .fz-grid tr.pass td { background: var(--good-bg); }
+    .fz-grid tr.fail th, .fz-grid tr.fail td { background: var(--bad-bg); }
+    .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; max-height: 40vh; overflow: auto; }
+    @media (max-height: 50em) { .fq-cssbox { position: static; max-height: none; } }
+    .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .fq-cssbox pre { margin: 0; }
   </style>
 </head>
 <body>
@@ -31,9 +69,9 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="focus.html">Focus outlines</a></li>
-          <li><a href="target-size.html" aria-current="page">Target size</a></li>
           <li><a href="font-size.html">Font size</a></li>
           <li><a href="motion.html">Reduced motion</a></li>
+          <li><a href="target-size.html" aria-current="page">Target size</a></li>
           <li><a href="index.html#exercises">Exercises</a></li>
           <li><a href="cheatsheet.html">Testing cheat sheet</a></li>
         </ul>
@@ -42,174 +80,120 @@
   </header>
 
   <main id="main" class="page wrap" tabindex="-1">
-    <h1>Target size: big enough, or far enough apart</h1>
+    <h1>Target Quest</h1>
     <p class="lede">
-      People with tremors, limited dexterity, or just a phone on a bumpy tram miss small targets,
-      or hit the one next to them. WCAG 2.2 sets a minimum, and it’s more forgiving than you might think.
+      People with tremors, limited dexterity, or just a phone on a bumpy tram miss small targets, or hit the one next to them.
+      Fix six pages, from easy to hard, so every link and button is easy to hit.
     </p>
 
-    <section aria-labelledby="rule">
-      <h2 id="rule">The rule <span class="sc">2.5.8 · AA</span></h2>
-      <p>
-        Anything you click or tap is at least <strong>24 by 24 CSS pixels</strong>, unless an exception applies.
-        2.5.5 Target Size (Enhanced, AAA) asks for 44 by 44, which is also what Apple and Google recommend for touch.
-      </p>
-      <h3>The exceptions</h3>
-      <dl>
-        <dt><strong>Spacing</strong></dt>
-        <dd>Smaller targets pass if a 24px circle centred on each one doesn’t touch another target, or another small target’s circle. The lab below draws those circles.</dd>
-        <dt><strong>Equivalent</strong></dt>
-        <dd>The same thing can be done with another control on the same page that is big enough.</dd>
-        <dt><strong>Inline</strong></dt>
-        <dd>Links inside a sentence or paragraph. Line height limits them, so they don’t have to be 24px tall.</dd>
-        <dt><strong>User agent control</strong></dt>
-        <dd>The browser draws it and you haven’t restyled it, like a default checkbox or date input.</dd>
-        <dt><strong>Essential</strong></dt>
-        <dd>The size or position is the information, like pins on a map.</dd>
-      </dl>
-    </section>
+    <div class="two-col">
+      <div class="callout good">
+        <p><strong>2.5.8 Target Size (AA):</strong> every target is at least <strong>24 × 24</strong> CSS px, <em>or</em> far enough from the others: a 24px circle on its centre doesn’t touch another target or another small target’s circle.</p>
+      </div>
+      <div class="callout">
+        <p><strong>Exceptions:</strong> links inside a sentence; a bigger control that does the same thing; unstyled browser controls; and cases where size is the point (map pins). <strong>2.5.5 (AAA)</strong> asks for 44 × 44, like Apple’s and Google’s touch guidelines.</p>
+      </div>
+    </div>
 
-    <section aria-labelledby="lab-h">
-      <h2 id="lab-h">The spacing lab</h2>
-      <p>Change the size and the gap, and see which targets pass. The preview is drawn <strong>3× bigger</strong> than real size so everyone can see it; the numbers are real CSS pixels. Dashed circles are 24px across, centred on each target that’s smaller than 24 by 24.</p>
+    <section aria-labelledby="game-h">
+      <h2 id="game-h" class="visually-hidden">The game</h2>
+      <p>Pass a level at <strong>AA</strong> (2.5.8 on a 640px desktop window and a 360px phone, with no overlapping hit areas) to unlock the next. <strong>AAA</strong> means every target is 44 × 44px. Your score and badges are saved in this browser until you press “Start the game again”.</p>
+      <p class="fq-warn" id="fq-storage" hidden>Your browser isn’t letting this page save, so your score will be lost when you reload (private windows often do this).</p>
+
+      <div class="fq-top">
+        <p class="fq-score">Score: <strong id="fq-score">0</strong> / <span id="fq-max">0</span></p>
+        <button type="button" class="fq-small" id="fq-reset">Start the game again</button>
+      </div>
+      <h3 class="visually-hidden">Badges</h3>
+      <ul class="fq-badges" id="fq-badges"></ul>
+
+      <nav aria-label="Levels">
+        <ol class="fq-map" id="fq-map"></ol>
+      </nav>
 
       <div class="lab">
-        <form class="lab-panel lab-controls" id="ts-form" aria-labelledby="ts-controls-h">
-          <h3 id="ts-controls-h">Settings</h3>
-          <fieldset>
-            <legend>Start from</legend>
-            <div class="lab-presets" id="ts-presets"></div>
-          </fieldset>
-          <fieldset>
-            <legend>Targets</legend>
-            <div class="lab-row"><label for="ts-w">Width</label><input type="range" id="ts-w" min="8" max="56" value="16"><output id="ts-w-out" for="ts-w"></output></div>
-            <div class="lab-row"><label for="ts-h">Height</label><input type="range" id="ts-h" min="8" max="56" value="16"><output id="ts-h-out" for="ts-h"></output></div>
-            <div class="lab-row"><label for="ts-gap">Gap</label><input type="range" id="ts-gap" min="0" max="32" value="4"><output id="ts-gap-out" for="ts-gap"></output></div>
-            <div class="lab-row"><label for="ts-n">How many</label><input type="range" id="ts-n" min="1" max="6" value="4"><output id="ts-n-out" for="ts-n"></output></div>
-            <label class="lab-check"><input type="checkbox" id="ts-big"> A big button right next to them</label>
-          </fieldset>
-          <fieldset>
-            <legend>Bigger hit area, same look</legend>
-            <label class="lab-check"><input type="checkbox" id="ts-expand"> Grow the clickable area with <code>::after</code></label>
-            <div class="lab-row"><label for="ts-grow">Grow by</label><input type="range" id="ts-grow" min="1" max="16" value="4"><output id="ts-grow-out" for="ts-grow"></output></div>
-          </fieldset>
-        </form>
+        <div class="lab-panel lab-controls">
+          <h3 id="fq-level-h" tabindex="-1">Level</h3>
+          <p id="fq-story"></p>
+          <div id="fq-controls"></div>
+          <details id="fq-hint-box">
+            <summary>Need a hint?</summary>
+            <p id="fq-hint"></p>
+          </details>
+          <p><button type="button" class="fq-small" id="fq-restart">Restart this level</button></p>
+        </div>
 
         <div class="lab-panel">
-          <h3>Preview</h3>
-          <div class="ts-stage" id="ts-stage">
-            <div class="ts-row" id="ts-row"></div>
-            <div class="ts-overlay" id="ts-overlay" aria-hidden="true"></div>
+          <h3 id="tq-preview-h" tabindex="-1">Preview</h3>
+          <div class="fz-sims">
+            <fieldset>
+              <legend>Window</legend>
+              <div class="lab-choices">
+                <label><input type="radio" name="tq-width" value="640" checked> Desktop, 640px</label>
+                <label><input type="radio" name="tq-width" value="360"> Phone, 360px</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Show</legend>
+              <label class="lab-check"><input type="checkbox" id="tq-overlay" checked> Targets and 24px circles</label>
+              <label class="lab-check"><input type="checkbox" id="tq-magnify" checked> Magnify 2×</label>
+            </fieldset>
           </div>
-          <ul class="ts-legend">
-            <li style="--c:#2e7d32">passes</li>
-            <li style="--c:#c98a00">smaller, passes by spacing</li>
-            <li style="--c:#b3261e">fails</li>
+          <div id="tq-frame-wrap">
+            <iframe id="tq-preview" title="Preview of the level’s page" sandbox="allow-same-origin" tabindex="-1"></iframe>
+          </div>
+          <ul class="tq-legend">
+            <li style="--c:#2e7d32">big enough</li>
+            <li style="--c:#c98a00">small, passes by spacing</li>
+            <li style="--c:#d93025">fails</li>
+            <li style="--c:#5f6b7a">inline link (exception)</li>
           </ul>
-          <h4 id="ts-results-h">Results</h4>
-          <ul class="verdicts" id="ts-results" aria-labelledby="ts-results-h" aria-live="polite"></ul>
-          <h4>Your CSS</h4>
-          <div class="code-box">
-            <pre><code id="ts-code"></code></pre>
-            <button type="button" class="copy-btn" data-copy="ts-code">Copy</button>
+          <p class="pg-hint" id="tq-sim-note"></p>
+          <ul class="verdicts" id="tq-sim-out" aria-live="polite"></ul>
+
+          <h4 id="tq-grid-h">Test results</h4>
+          <p class="pg-hint">Every change is tested at both window widths. “Show” puts that width in the preview.</p>
+          <div class="table-scroll">
+            <table class="fz-grid" aria-labelledby="tq-grid-h">
+              <thead><tr><th scope="col">Window</th><th scope="col">2.5.8 size or spacing</th><th scope="col">No overlapping hit areas</th><th scope="col">44px (AAA)</th><th scope="col"><span class="visually-hidden">Show</span></th></tr></thead>
+              <tbody id="tq-grid"></tbody>
+            </table>
           </div>
+
+          <p class="fq-toast" id="fq-toast" role="status" hidden></p>
+          <h4 id="fq-goals-h">Goals</h4>
+          <ul class="verdicts" id="fq-goals" aria-labelledby="fq-goals-h"></ul>
+          <p id="fq-status" role="status"></p>
+          <p><button type="button" class="button" id="fq-next" disabled>Next level →</button></p>
+          <p class="fq-toast" id="fq-end" hidden></p>
+        </div>
+      </div>
+
+      <div class="fq-cssbox" aria-labelledby="fq-css-h" role="region">
+        <h3 id="fq-css-h">Your code so far</h3>
+        <div class="code-box">
+          <pre><code id="fq-code"></code></pre>
+          <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="what">
-      <h2 id="what">What the lab shows</h2>
-      <ul>
-        <li><strong>Only the centre matters for spacing.</strong> A wide but short pill (60 × 20) next to another one can pass, because their centres are far apart. A row of 16px squares with 4px gaps can’t.</li>
-        <li><strong>Small next to big is harder.</strong> The circle mustn’t touch the big button’s box at all, so you need 12px from the small target’s centre to the big button’s edge.</li>
-        <li><strong>The circle is a minimum, not the goal.</strong> Passing by spacing still means a small thing to hit. Aim for 44px on touch screens.</li>
-        <li><strong>Growing the hit area works</strong> if the grown areas don’t overlap. Overlapping hit areas make it impossible to know which one you’ll get.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="build">
-      <h2 id="build">How to build it</h2>
-      <div class="two-col">
-        <div>
-          <h4>Give controls a minimum size</h4>
-<pre><code>.icon-button {
-  min-width: 2.75rem;   /* 44px */
-  min-height: 2.75rem;
-  display: inline-grid;
-  place-items: center;
-}</code></pre>
-        </div>
-        <div>
-          <h4>Bigger hit area, same look</h4>
-<pre><code>.close { position: relative; }
-.close::after {
-  content: "";
-  position: absolute;
-  inset: -6px;   /* grows the clickable area */
-}</code></pre>
-        </div>
-      </div>
-      <ul>
-        <li>Use padding and <code>min-height</code>, not <code>height</code>: fixed heights also break when text grows (see <a href="font-size.html">Font size</a>).</li>
-        <li>For a group of small controls (pagination, toolbars, social icons), add <code>gap</code>, or make the whole row of controls taller.</li>
-        <li>Checkboxes and radios: wrap them in their <code>&lt;label&gt;</code>, so the label text is part of the target.</li>
-        <li>Don’t shrink controls on mobile to save space. That’s exactly where people need them bigger.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="where">
-      <h2 id="where">Where it usually goes wrong</h2>
-      <ul>
-        <li>Icon-only buttons sized to the icon: close ×, favourite, share, “more” ⋯.</li>
-        <li>Pagination numbers, tag chips and filter pills packed close together.</li>
-        <li>Social icons in a footer with 2px between them.</li>
-        <li>Table row actions (edit, delete) side by side.</li>
-        <li>Date pickers and seat maps (check whether the essential exception really applies).</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="test">
-      <h2 id="test">How to test it</h2>
+    <section aria-labelledby="real-h">
+      <h2 id="real-h">Now try it on a real page</h2>
       <ol>
-        <li><strong>Look for small things</strong>: icons, close buttons, pagination, chips, footer icons.</li>
-        <li><strong>Measure</strong>: hover the element with the DevTools inspect arrow. The tooltip shows width × height in CSS pixels. Measure at 100% zoom, not in a screenshot.</li>
-        <li><strong>For anything under 24px</strong>, imagine a 24px circle on its centre. Does it touch a neighbour, or a neighbour’s circle?</li>
-        <li><strong>Use the overlay</strong>: the checks panel (on the <a href="index.html#check">workshop page</a>) → Targets tab draws every target and its circle on the page.</li>
-        <li><strong>Automate</strong>: axe’s <code>target-size</code> rule (tag <code>wcag22aa</code>) checks size and spacing. The repo has an example in <code>tests/target-size.spec.ts</code>.</li>
+        <li>Look for small things: icon buttons, close ×, pagination, filter chips, checkboxes, footer icons.</li>
+        <li>Measure them: hover with the DevTools inspect arrow; the tooltip shows width × height in CSS px. Measure at 100% zoom, not in a screenshot.</li>
+        <li>Turn on the target overlay in the checks panel (Targets tab, on the <a href="index.html#check">workshop page</a>), at desktop and phone widths.</li>
+        <li>Automate it: axe’s <code>target-size</code> rule (tag <code>wcag22aa</code>), as in <code>tests/target-size.spec.ts</code>.</li>
       </ol>
-    </section>
-
-    <section aria-labelledby="ex">
-      <h2 id="ex">Exercises</h2>
-      <ul class="cards">
-        <li>
-          <h3>1. Find the line</h3>
-          <p>Start from “Pagination”. What’s the smallest gap that makes it pass without making the links bigger?</p>
-        </li>
-        <li>
-          <h3>2. Small next to big</h3>
-          <p>Turn on the big button. How much more gap do the small ones need now? Why?</p>
-        </li>
-        <li>
-          <h3>3. Grow, don’t overlap</h3>
-          <p>Start from “Icon toolbar” and grow the hit area until it passes. When do the hit areas start to overlap?</p>
-        </li>
-        <li>
-          <h3>4. Real page</h3>
-          <p>Open the <a href="exercises/broken.html">broken cinema page</a>, turn on the target overlay, and fix the failing targets in the <a href="exercises/playground.html">playground</a>.</p>
-        </li>
-      </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>
-        Workshop material on focus, target size and user preferences.
-        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
-      </p>
+      <p>Workshop material on focus, target size and user preferences. Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.</p>
     </div>
   </footer>
-  <script src="assets/target-lab.js?v=1"></script>
+  <script src="assets/target-game.js?v=3"></script>
 </body>
 </html>

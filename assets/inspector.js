@@ -409,10 +409,10 @@
       t.clash = null;
       list.some(function (o) {
         if (o === t || o.box.contains(t.box) || t.box.contains(o.box)) return false;
-        var d = o.under
-          ? Math.hypot(cx - (o.r.left + o.w / 2), cy - (o.r.top + o.h / 2)) - MIN / 2
-          : distToRect(cx, cy, o.r);
-        if (d < MIN / 2 - 0.05) { t.clash = o; return true; }
+        // The circle mustn't touch the other target, nor (if that one is small too) its circle.
+        var hitsBox = distToRect(cx, cy, o.r) < MIN / 2 - 0.05;
+        var hitsCircle = o.under && Math.hypot(cx - (o.r.left + o.w / 2), cy - (o.r.top + o.h / 2)) < MIN - 0.05;
+        if (hitsBox || hitsCircle) { t.clash = o; return true; }
         return false;
       });
       t.status = t.clash ? "fail" : "spacing";
