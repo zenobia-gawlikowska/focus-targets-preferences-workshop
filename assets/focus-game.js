@@ -71,13 +71,13 @@
       bonus: { label: "Inset outline 3px or wider", test: function (s) { return s.oo + s.ow <= 0 && s.ow >= 3; } }
     },
     {
-      id: "photo", title: "Over the rainbow", kind: "outline",
-      story: "This button sits on a photo. Every single colour fails against some part of it.",
+      id: "photo", title: "Over the rainbow", kind: "outline", photo: true,
+      story: "This button sits on a photo. Slide along it: the colours behind the button change, and a colour that works in one place vanishes in another.",
       bg: PHOTO, bgName: "photo", btn: "#1d1630",
-      start: { oc: "#ffffff", ow: 3, oo: 2, os: "solid", halo: false, hc: "#1d1630", hw: 3 },
-      controls: ["oc", "ow", "oo", "halo"],
-      hint: "Use two colours: a second ring (box-shadow) outside the outline. A light and a dark ring are visible on anything.",
-      bonus: { label: "Both rings 3px or wider", test: function (s) { return s.halo && s.ow >= 3 && s.hw >= 3; } }
+      start: { oc: "#ffffff", ow: 3, oo: 2, os: "solid", halo: false, hc: "#1d1630", hw: 3, scene: "sunset", pos: 50 },
+      controls: ["scene", "pos", "oc", "ow", "oo", "halo"],
+      hint: "Find a spot where your outline fails. Then add a second ring (box-shadow) outside the outline: a light and a dark ring together are visible on anything.",
+      bonus: { label: "Passes at every position on this photo", test: function (s) { return passesEverywhere(s); } }
     },
     {
       id: "clip", title: "Boxed in", kind: "outline", clip: true,
@@ -114,6 +114,108 @@
   ];
 
   var POINTS = { AA: 100, AAA: 100, bonus: 50 };
+
+
+  // ---------- photo scenes (drawn, so we can read every pixel) ----------
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var SCENES = {
+    sunset: { name: "Sunset over the sea", draw: function (c, W, H) {
+      var g = c.createLinearGradient(0, 0, 0, H * 0.62);
+      g.addColorStop(0, "#1b2a6b"); g.addColorStop(0.55, "#c9546a"); g.addColorStop(0.85, "#f69a4c"); g.addColorStop(1, "#fde38a");
+      c.fillStyle = g; c.fillRect(0, 0, W, H * 0.62);
+      c.fillStyle = "#fff3c4"; c.beginPath(); c.arc(W * 0.55, H * 0.58, H * 0.16, 0, Math.PI * 2); c.fill();
+      var r = rng(3);
+      for (var i = 0; i < 18; i++) { c.fillStyle = "rgba(60,30,70," + (0.25 + r() * 0.4) + ")"; c.beginPath(); c.ellipse(r() * W, r() * H * 0.45, 40 + r() * 120, 8 + r() * 14, 0, 0, Math.PI * 2); c.fill(); }
+      var sea = c.createLinearGradient(0, H * 0.62, 0, H); sea.addColorStop(0, "#27324f"); sea.addColorStop(1, "#0c1424");
+      c.fillStyle = sea; c.fillRect(0, H * 0.62, W, H * 0.38);
+      for (var j = 0; j < 260; j++) { var y = H * 0.62 + r() * H * 0.38; c.fillStyle = "rgba(253,214,140," + (0.15 + r() * 0.6) + ")"; c.fillRect(W * 0.55 - 140 + r() * 280, y, 10 + r() * 50, 2); }
+    } },
+    forest: { name: "Forest", draw: function (c, W, H) {
+      var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#d9eef7"); g.addColorStop(0.5, "#a9cfa0"); g.addColorStop(1, "#3c5a2b");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      var r = rng(7), greens = ["#1f3d1c", "#2f5a24", "#4b7d33", "#6f9e45", "#9cc263", "#16301a"];
+      for (var i = 0; i < 160; i++) {
+        var x = r() * W, base = H * (0.55 + r() * 0.5), th = H * (0.35 + r() * 0.5), tw = th * (0.35 + r() * 0.2);
+        c.fillStyle = "#3a2615"; c.fillRect(x - 3, base - th * 0.25, 6, th * 0.3);
+        c.fillStyle = greens[Math.floor(r() * greens.length)];
+        c.beginPath(); c.moveTo(x, base - th); c.lineTo(x - tw / 2, base - th * 0.2); c.lineTo(x + tw / 2, base - th * 0.2); c.fill();
+      }
+    } },
+    city: { name: "City at night", draw: function (c, W, H) {
+      var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b1026"); g.addColorStop(1, "#3b2a5c");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = "#f5f1d6"; c.beginPath(); c.arc(W * 0.3, H * 0.18, H * 0.08, 0, Math.PI * 2); c.fill();
+      var r = rng(11), x = 0;
+      while (x < W) {
+        var bw = 40 + r() * 90, bh = H * (0.3 + r() * 0.6), top = H - bh;
+        c.fillStyle = ["#141826", "#1d2236", "#262b40"][Math.floor(r() * 3)]; c.fillRect(x, top, bw, bh);
+        for (var wy = top + 8; wy < H - 8; wy += 14) for (var wx = x + 6; wx < x + bw - 8; wx += 12)
+          if (r() < 0.45) { c.fillStyle = r() < 0.8 ? "#ffd773" : "#9ad1ff"; c.fillRect(wx, wy, 6, 8); }
+        x += bw + 2;
+      }
+    } },
+    stripes: { name: "Bold gradient", draw: function (c, W, H) {
+      var g = c.createLinearGradient(0, 0, W, H * 0.4);
+      ["#f6d365", "#fda085", "#2b5876", "#4e4376", "#f6d365", "#fda085"].forEach(function (col, i, a) { g.addColorStop(i / (a.length - 1), col); });
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+    } }
+  };
+  var sceneCache = {};
+  // The whole scene is 3 stages wide; the slider picks which part is behind the buttons.
+  function sceneCanvas(key, w, h) {
+    var id = key + ":" + w + "x" + h;
+    if (sceneCache[id]) return sceneCache[id];
+    var cv = document.createElement("canvas");
+    cv.width = w * 3; cv.height = h;
+    SCENES[key].draw(cv.getContext("2d"), cv.width, cv.height);
+    sceneCache = {}; sceneCache[id] = cv;
+    return cv;
+  }
+  function drawPhoto(target, s, w, h) {
+    var src = sceneCanvas(s.scene, w, h);
+    target.width = w; target.height = h;
+    var x0 = Math.round((s.pos / 100) * (src.width - w));
+    target.getContext("2d").drawImage(src, x0, 0, w, h, 0, 0, w, h);
+  }
+  function hex(r, g, b) { return "#" + [r, g, b].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }
+  // Colours of the pixels around a box: the band the outline and ring are drawn on.
+  function sampleAround(ctx, box, reach) {
+    var x = Math.max(0, Math.floor(box.left - reach)), y = Math.max(0, Math.floor(box.top - reach));
+    var w = Math.min(ctx.canvas.width - x, Math.ceil(box.width + reach * 2)), h = Math.min(ctx.canvas.height - y, Math.ceil(box.height + reach * 2));
+    if (w <= 0 || h <= 0) return ["#000000"];
+    var data = ctx.getImageData(x, y, w, h).data, px = [];
+    for (var j = 0; j < h; j += 2) for (var i = 0; i < w; i += 2) {
+      var gx = x + i, gy = y + j;
+      if (gx > box.left && gx < box.right && gy > box.top && gy < box.bottom) continue; // under the button
+      var k = (j * w + i) * 4; px.push([data[k], data[k + 1], data[k + 2]]);
+    }
+    px.forEach(function (p) { p.l = lum(hex(p[0], p[1], p[2])); });
+    px.sort(function (a, b) { return a.l - b.l; });
+    // Five representative colours, ignoring the odd stray pixel.
+    return [0.03, 0.25, 0.5, 0.75, 0.97].map(function (q) { var p = px[Math.min(px.length - 1, Math.floor(q * px.length))]; return hex(p[0], p[1], p[2]); });
+  }
+  var PHOTO_NAMES = ["darkest", "dark", "middle", "light", "lightest"];
+
+  var everywhereCache = { key: "", ok: false };
+  function passesEverywhere(s) {
+    var L = LEVELS[current];
+    var key = JSON.stringify([s.scene, s.oc, s.ow, s.oo, s.halo, s.hc, s.hw]);
+    if (everywhereCache.key === key) return everywhereCache.ok;
+    var cv = $("fq-photo"), box = boxInStage(), reach = Math.max(0, s.oo) + s.ow + (s.halo ? s.hw : 0) + 2;
+    var tmp = document.createElement("canvas"), ok = true;
+    for (var p = 0; p <= 100 && ok; p += 10) {
+      drawPhoto(tmp, { scene: s.scene, pos: p }, cv.width, cv.height);
+      var Lp = Object.assign({}, L, { bg: sampleAround(tmp.getContext("2d"), box, reach) });
+      var m = $("fq-measure").getBoundingClientRect();
+      ok = judgeOutline(Lp, s, m.width, m.height).filter(function (g) { return g.level === "AA" && !g.hidden; }).every(function (g) { return g.ok; });
+    }
+    everywhereCache = { key: key, ok: ok };
+    return ok;
+  }
+  function boxInStage() {
+    var st = $("fq-stage").getBoundingClientRect(), m = $("fq-measure").getBoundingClientRect();
+    return { left: m.left - st.left, top: m.top - st.top, right: m.right - st.left, bottom: m.bottom - st.top, width: m.width, height: m.height };
+  }
 
   // ---------- progress ----------
   function loadProgress() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -296,13 +398,13 @@
     if (state.ow > 0) {
       // With a ring outside it, the outline no longer touches the background.
       if (!state.halo) bgList.forEach(function (c, i) {
-        pairs.push(["Outline", state.oc, bgList.length > 1 ? "Photo, part " + (i + 1) : bgName, c]);
+        pairs.push(["Outline", state.oc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c]);
       });
       pairs.push(["Outline", state.oc, "Button", L.btn]);
     }
     if (state.halo) {
       bgList.forEach(function (c, i) {
-        pairs.push(["Ring", state.hc, bgList.length > 1 ? "Photo, part " + (i + 1) : bgName, c]);
+        pairs.push(["Ring", state.hc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c]);
       });
       if (state.ow > 0) pairs.push(["Outline", state.oc, "Ring", state.hc]);
     }
@@ -401,6 +503,22 @@
       box.appendChild(controlRow("fq-" + key, label, r, o));
       if (hint) box.appendChild(el("p", { class: "pg-hint" }, hint));
     }
+    if (c.indexOf("scene") >= 0) {
+      var fsS = el("fieldset");
+      fsS.appendChild(el("legend", null, "Photo"));
+      var chS = el("div", { class: "lab-choices" });
+      Object.keys(SCENES).forEach(function (k) {
+        var lab = el("label");
+        var r = el("input", { type: "radio", name: "fq-scene", value: k });
+        r.checked = state.scene === k;
+        r.addEventListener("change", function () { state.scene = k; evaluate(); });
+        lab.appendChild(r); lab.appendChild(document.createTextNode(SCENES[k].name));
+        chS.appendChild(lab);
+      });
+      fsS.appendChild(chS);
+      box.appendChild(fsS);
+    }
+    if (c.indexOf("pos") >= 0) addRange("pos", "Slide the photo", 0, 100, "%", "Move the photo behind the buttons and watch the contrast checker.");
     if (c.indexOf("oc") >= 0) {
       var fs = el("fieldset");
       fs.appendChild(el("legend", null, "Outline colour"));
@@ -479,8 +597,18 @@
     $("fq-scroll-wrap").hidden = L.kind !== "hidden";
     if (L.kind === "hidden") $("fq-scroll-wrap").setAttribute("data-mode", L.mode);
     if (L.kind !== "outline") return;
+    var cv = $("fq-photo");
+    cv.hidden = !L.photo;
+    st.classList.toggle("photo-scene", !!L.photo);
+    if (L.photo) {
+      var r = st.getBoundingClientRect();
+      drawPhoto(cv, state, Math.round(r.width), Math.round(r.height));
+      var reach = Math.max(0, state.oo) + state.ow + (state.halo ? state.hw : 0) + 2;
+      L.bg = sampleAround(cv.getContext("2d"), boxInStage(), reach);
+      L.bgName = "photo around the button";
+    }
     st.style.setProperty("--bg", L.bg[0]);
-    st.classList.toggle("photo", L.bg.length > 1);
+    st.classList.toggle("photo", false);
     st.classList.toggle("clip", !!L.clip);
     st.style.setProperty("--btn", L.btn);
     st.style.setProperty("--btn-text", L.btn === "#ffffff" ? "#1f5fa8" : textOn(L.btn));

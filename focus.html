@@ -54,7 +54,10 @@
       background: var(--bg); border-radius: 10px; padding: 3rem 1.5rem; display: flex; flex-wrap: wrap; gap: 2rem 3rem; align-items: center; justify-content: center; border: 1px solid #dcd9d2; color-scheme: light; }
     .fl-stage.photo { background: linear-gradient(115deg, #f6d365 0 22%, #fda085 22% 45%, #2b5876 45% 70%, #4e4376 70%); }
     .fl-stage.clip { overflow: hidden; padding: 0; gap: 0; justify-content: flex-start; }
-    .fl-item { display: grid; gap: 0.75rem; justify-items: center; }
+    .fl-stage { position: relative; }
+    #fq-photo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; z-index: 0; }
+    .fl-stage.photo-scene { background: #000; }
+    .fl-item { position: relative; z-index: 1; display: grid; gap: 0.75rem; justify-items: center; }
     .fl-stage.clip .fl-item { gap: 0; }
     .fl-stage.clip .fl-caption { display: none; }
     .fl-caption { font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,.92); color: #1d1d1f; }
@@ -63,6 +66,7 @@
     .fl-btn.is-focused, .fl-btn:focus-visible { outline: var(--ow) var(--os) var(--oc); outline-offset: var(--oo); box-shadow: var(--halo); }
     .fq-arrow { font-size: 1.5rem; color: #1d1630; background: rgba(255,255,255,.92); border-radius: 999px; padding: 0 0.5rem; }
     .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; }
+    @media (max-height: 50em) { .fq-cssbox { position: static; } }
     .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
     .fq-cssbox pre { margin: 0; }
   </style>
@@ -126,9 +130,9 @@
         <div class="lab-panel">
           <h3 id="fq-preview" tabindex="-1">Preview</h3>
           <div class="fl-stage" id="fq-stage">
+            <canvas id="fq-photo" aria-hidden="true" hidden></canvas>
             <div class="fl-item"><button type="button" class="fl-btn" tabindex="-1" aria-hidden="true">Book tickets</button><span class="fl-caption">Not focused</span></div>
             <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fq-measure">Book tickets</button><span class="fl-caption">⬆ Focused</span></div>
-            <div class="fl-item"><button type="button" class="fl-btn">Book tickets</button><span class="fl-caption">Try it: Tab here</span></div>
           </div>
           <div id="fq-scroll-wrap" hidden>
             <div class="fq-scroll" id="fq-scroll" aria-label="Mini page: Tab through it">
@@ -180,6 +184,6 @@
     </section>
 
   </main>
-  <script src="assets/focus-game.js?v=4"></script>
+  <script src="assets/focus-game.js?v=5"></script>
 </body>
 </html>
