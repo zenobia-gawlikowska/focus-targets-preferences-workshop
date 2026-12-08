@@ -666,7 +666,8 @@
       if (g.note) { li.appendChild(el("br")); li.appendChild(el("span", { class: "fq-note" }, g.note)); }
       list.appendChild(li);
     });
-    $("fq-code").textContent = cssFor(L);
+    // Don't overwrite what someone is typing.
+    if (document.activeElement !== $("fq-code")) $("fq-code").value = cssFor(L);
     renderContrast(L);
 
     // Record and celebrate new achievements.
@@ -709,10 +710,86 @@
     $("fq-hint").textContent = L.hint;
     $("fq-hint-box").open = false;
     $("fq-toast").hidden = true;
+    $("fq-code-status").textContent = "";
     buildControls(L);
     renderMap();
     evaluate();
   }
+
+
+  // ---------- typing CSS by hand ----------
+  var colourCtx = document.createElement("canvas").getContext("2d");
+  function toHex(c) {
+    colourCtx.fillStyle = "#010203";
+    colourCtx.fillStyle = c.trim();
+    var v = colourCtx.fillStyle;
+    if (v === "#010203" && !/^#010203$/i.test(c.trim())) return null; // not a colour
+    if (v[0] === "#") return v.toLowerCase();
+    var m = v.match(/[\d.]+/g); // rgba(): ignore alpha
+    return m ? hex(+m[0], +m[1], +m[2]) : null;
+  }
+  function px(v) { var m = /^(-?\d+(?:\.\d+)?)(px)?$/.exec(v.trim()); return m ? Math.round(+m[1]) : null; }
+  function clampTo(id, v) { var r = $(id); return r ? Math.max(+r.min, Math.min(+r.max, v)) : v; }
+
+  function readCss(text) {
+    var L = LEVELS[current], c = L.controls, next = JSON.parse(JSON.stringify(state)), ignored = [], unread = [];
+    var css = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    function decl(name) { var m = new RegExp("(?:^|[;{\\s])" + name + "\\s*:\\s*([^;}]+)", "i").exec(css); return m ? m[1].trim() : null; }
+    function want(key, value, label) {
+      if (c.indexOf(key) >= 0) next[key] = value;
+      else if (next[key] !== value) ignored.push(label);
+    }
+    if (L.kind === "outline") {
+      var o = decl("outline");
+      if (o !== null) {
+        // "2px solid transparent" is the forced-colours safety net: no visible outline.
+        if (/^(none|0|0px)$/i.test(o) || /transparent/i.test(o)) want("ow", 0, "outline width");
+        else o.split(/\s+(?![^(]*\))/).forEach(function (t) {
+          var n = px(t);
+          if (n !== null) want("ow", clampTo("fq-ow", n), "outline width");
+          else if (/^(solid|dashed|dotted|double)$/i.test(t)) want("os", t.toLowerCase(), "outline style");
+          else if (/^transparent$/i.test(t)) {}
+          else { var h = toHex(t); if (h) want("oc", h, "outline colour"); else unread.push(t); }
+        });
+      }
+      var ow = decl("outline-width"); if (ow !== null && px(ow) !== null) want("ow", clampTo("fq-ow", px(ow)), "outline width");
+      var os = decl("outline-style"); if (os !== null) want("os", os.toLowerCase(), "outline style");
+      var oc = decl("outline-color"); if (oc !== null) { var h2 = toHex(oc); if (h2) want("oc", h2, "outline colour"); else unread.push(oc); }
+      var oo = decl("outline-offset"); if (oo !== null) { if (px(oo) !== null) want("oo", clampTo("fq-oo", px(oo)), "outline offset"); else unread.push(oo); }
+      var bs = decl("box-shadow");
+      if (bs === null || /^none$/i.test(bs)) { if (state.halo) want("halo", false, "second ring"); }
+      else {
+        var m = /^0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+(\d+)px\s+(.+)$/i.exec(bs);
+        var hc = m && toHex(m[2]);
+        if (m && hc) {
+          want("halo", true, "second ring");
+          want("hc", hc, "ring colour");
+          var spread = +m[1] - Math.max(0, next.oo) - next.ow;
+          want("hw", clampTo("fq-hw", Math.max(1, spread)), "ring width");
+        } else unread.push("box-shadow: " + bs + " (use 0 0 0 <size>px <colour>)");
+      }
+    } else {
+      var t = decl("scroll-padding-top"); if (t !== null && px(t) !== null) want("spt", clampTo("fq-spt", px(t)), "scroll-padding-top");
+      var b = decl("scroll-padding-bottom"); if (b !== null && px(b) !== null) want("spb", clampTo("fq-spb", px(b)), "scroll-padding-bottom");
+      var pos = decl("position");
+      if (pos !== null) want("banner", /^(static|relative)/i.test(pos) ? "flow" : "fixed", "cookie banner position");
+    }
+    state = next;
+    buildControls(L);
+    evaluate();
+    var msg = "Applied.";
+    if (ignored.length) msg += " Not part of this level, so ignored: " + ignored.join(", ") + ".";
+    if (L.lockedColour && ignored.indexOf("outline colour") >= 0) msg += " (The colour is locked by marketing.)";
+    if (unread.length) msg += " Couldn’t read: " + unread.join(", ") + ".";
+    $("fq-code-status").textContent = msg;
+  }
+  var typing;
+  $("fq-code").addEventListener("input", function () {
+    clearTimeout(typing);
+    typing = setTimeout(function () { readCss($("fq-code").value); }, 400);
+  });
+  // When you leave the box, show the CSS tidied up again.
+  $("fq-code").addEventListener("blur", function () { $("fq-code").value = cssFor(LEVELS[current]); });
 
   // Quick ways into the mini page for the "hidden" levels.
   function goTo(which) {
@@ -732,7 +809,7 @@
   });
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText($(b.getAttribute("data-copy")).textContent).then(function () {
+      if (navigator.clipboard) navigator.clipboard.writeText($(b.getAttribute("data-copy")).value).then(function () {
         b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500);
       }, function () {});
     });
