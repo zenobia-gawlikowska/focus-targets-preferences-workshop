@@ -42,6 +42,23 @@
     #fq-scroll-wrap[data-mode=banner] .fq-scroll.banner-flow .fq-banner-bottom { display: none; }
     #fq-scroll-wrap[data-mode=banner] .fq-scroll.banner-flow .fq-banner-top { display: flex; box-shadow: none; border-top: 0; border-bottom: 3px solid #f2b632; }
     #fq-scroll-wrap[data-mode=banner] .fq-head { position: static; }
+
+    /* Preview: everything it needs is here, so it never depends on another file. */
+    .fl-stage { --bg: #fbfaf7; --btn: #1f5fa8; --btn-text: #fff; --oc: #1d1630; --ow: 3px; --oo: 2px; --os: solid; --halo: none;
+      background: var(--bg); border-radius: 10px; padding: 3rem 1.5rem; display: flex; flex-wrap: wrap; gap: 2rem 3rem; align-items: center; justify-content: center; border: 1px solid #dcd9d2; color-scheme: light; }
+    .fl-stage.photo { background: linear-gradient(115deg, #f6d365 0 22%, #fda085 22% 45%, #2b5876 45% 70%, #4e4376 70%); }
+    .fl-stage.clip { overflow: hidden; padding: 0; gap: 0; justify-content: flex-start; }
+    .fl-item { display: grid; gap: 0.75rem; justify-items: center; }
+    .fl-stage.clip .fl-item { gap: 0; }
+    .fl-stage.clip .fl-caption { display: none; }
+    .fl-caption { font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,.92); color: #1d1d1f; }
+    .fl-btn { font: 700 1.15rem/1.25 system-ui, sans-serif; background: var(--btn); color: var(--btn-text); border: 0; border-radius: 0; padding: 0.8rem 1.4rem; cursor: pointer; }
+    .fl-btn:focus { outline: none; }
+    .fl-btn.is-focused, .fl-btn:focus-visible { outline: var(--ow) var(--os) var(--oc); outline-offset: var(--oo); box-shadow: var(--halo); }
+    .fq-arrow { font-size: 1.5rem; color: #1d1630; background: rgba(255,255,255,.92); border-radius: 999px; padding: 0 0.5rem; }
+    .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; }
+    .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .fq-cssbox pre { margin: 0; }
   </style>
 </head>
 <body>
@@ -64,38 +81,15 @@
   </header>
 
   <main id="main" class="page wrap" tabindex="-1">
-    <h1>Focus outlines: visible, against everything</h1>
+    <h1>Focus Quest</h1>
     <p class="lede">
-      A focus outline is a line drawn next to other colours. Whether people can see it depends on
-      what’s next to it: the page, the button, the gap between them. This page lets you try that.
+      Keyboard users need to see where they are. Fix the focus outline in eight levels, from easy to hard,
+      using only the controls. Every change shows up in the preview and in <em>Your CSS so far</em> at the bottom.
     </p>
 
-    <section aria-labelledby="rules">
-      <h2 id="rules">The criteria</h2>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it means for an outline</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2.4.7 Focus Visible</th><td>AA</td><td>There is <em>some</em> visible focus indicator. <code>outline: none</code> with nothing else fails.</td></tr>
-            <tr><th scope="row">1.4.11 Non-text Contrast</th><td>AA</td><td>The indicator needs 3:1 against the colours next to it, so people can actually see it.</td></tr>
-            <tr><th scope="row">2.4.11 Focus Not Obscured (Minimum)</th><td>AA</td><td>The focused element isn’t entirely hidden by sticky headers, banners and so on. See <a href="#obscured">below</a>.</td></tr>
-            <tr><th scope="row">2.4.13 Focus Appearance</th><td>AAA</td><td>The indicator is at least as big as a 2px line around the element, and its pixels change by at least 3:1 between focused and not focused.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        2.4.13 is AAA, but it’s the best yardstick we have for “is this outline good enough”. The lab below measures it.
-        In WCAG 2.2 drafts, 2.4.11 was “Focus Appearance (Minimum)”. That was dropped, so older articles use the wrong number.
-      </p>
-    </section>
-
     <section aria-labelledby="game-h" class="fq">
-      <h2 id="game-h">Focus Quest</h2>
-      <p>
-        Eight levels, from easy to hard. Fix the focus indicator with the controls: no CSS to type.
-        Pass a level at <strong>AA</strong> to unlock the next one, go for <strong>AAA</strong> and the bonus star,
-        and collect all four badges. Your progress is saved in this browser.
-      </p>
+      <h2 id="game-h" class="visually-hidden">Focus Quest</h2>
+      <p>Pass a level at <strong>AA</strong> to unlock the next. Go for <strong>AAA</strong> and the bonus ★ to collect all four badges. Progress is saved in this browser.</p>
 
       <div class="fq-top">
         <p class="fq-score">Score: <strong id="fq-score">0</strong> / <span id="fq-max">0</span></p>
@@ -124,7 +118,7 @@
           <h3>Preview</h3>
           <div class="fl-stage" id="fq-stage">
             <div class="fl-item"><button type="button" class="fl-btn" tabindex="-1" aria-hidden="true">Book tickets</button><span class="fl-caption">Not focused</span></div>
-            <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fq-measure">Book tickets</button><span class="fl-caption">Focused</span></div>
+            <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fq-measure">Book tickets</button><span class="fl-caption">⬆ Focused</span></div>
             <div class="fl-item"><button type="button" class="fl-btn">Book tickets</button><span class="fl-caption">Try it: Tab here</span></div>
           </div>
           <div id="fq-scroll-wrap" hidden>
@@ -152,126 +146,19 @@
           <p id="fq-status" role="status"></p>
           <p><button type="button" class="button" id="fq-next" disabled>Next level →</button></p>
 
-          <h4>The CSS you just built</h4>
-          <div class="code-box">
-            <pre><code id="fq-code"></code></pre>
-            <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
-          </div>
+        </div>
+      </div>
+
+      <div class="fq-cssbox" aria-labelledby="fq-css-h" role="region">
+        <h3 id="fq-css-h">Your CSS so far</h3>
+        <div class="code-box">
+          <pre><code id="fq-code"></code></pre>
+          <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="explain">
-      <h2 id="explain">What the lab shows</h2>
-
-      <h3>The outline is judged against what’s next to it</h3>
-      <ul>
-        <li><strong>Positive offset:</strong> there’s a gap. The gap shows the page background, so the outline sits <em>only</em> on the background. The button colour doesn’t matter.</li>
-        <li><strong>Offset 0:</strong> the outline touches the button on the inside and the page on the outside. It needs contrast with at least the page. If it’s the same colour as the button, it just looks like a slightly bigger button.</li>
-        <li><strong>Negative offset (inset):</strong> the outline is drawn on top of the button fill, so it must contrast with the <em>button</em>. Great for buttons on busy or unknown backgrounds, and inside containers with <code>overflow: hidden</code>.</li>
-      </ul>
-
-      <h3>One outline rarely works on every background</h3>
-      <p>
-        A dark outline vanishes on a dark header, a light one on a light page, and on a photo there’s always some part
-        it doesn’t contrast with. Two fixes:
-      </p>
-      <div class="two-col">
-        <div>
-          <h4>Change the colour per area</h4>
-<pre><code>:focus-visible {
-  outline: 3px solid #1d1630;
-  outline-offset: 2px;
-}
-.site-header :focus-visible,
-.hero :focus-visible {
-  outline-color: #f2b632;
-}</code></pre>
-        </div>
-        <div>
-          <h4>Two tones that work anywhere</h4>
-<pre><code>:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 0;
-  /* dark ring outside the white one */
-  box-shadow: 0 0 0 6px #1d1630;
-}</code></pre>
-        </div>
-      </div>
-
-      <h3>Inset outlines need to be a bit thicker</h3>
-      <p>
-        2.4.13 compares the indicator’s area with a 2px line around the element (4 × width + 4 × height).
-        An outline drawn <em>inside</em> runs along a smaller rectangle, so a 2px inset outline falls just short.
-        Use 3px when the outline sits inside, and keep it clear of the label: the offset shouldn’t be bigger than the padding.
-      </p>
-
-      <h3>Don’t rely on box-shadow alone</h3>
-      <p>
-        In Windows contrast themes (forced colours), browsers remove <code>box-shadow</code> but keep outlines, switched to a system colour.
-        If your indicator is only a shadow, it disappears. Keep an outline, even a transparent one:
-      </p>
-<pre><code>.button:focus-visible {
-  outline: 2px solid transparent; /* shows up in forced colours */
-  box-shadow: 0 0 0 4px #1d1630;
-}</code></pre>
-
-      <h3>Use :focus-visible</h3>
-      <p>
-        <code>:focus-visible</code> shows the outline for keyboard users and not on mouse clicks, so there’s no reason
-        to remove it “because it looks ugly”. Text inputs always match <code>:focus-visible</code>, because you type in them.
-      </p>
-    </section>
-
-    <section aria-labelledby="obscured">
-      <h2 id="obscured">And don’t hide it: 2.4.11 Focus Not Obscured</h2>
-      <p>
-        A perfect outline doesn’t help if the element is under a sticky header or a cookie banner. When something gets focus,
-        it must not be <em>entirely</em> hidden by content you added. Partly hidden passes AA (and fails AAA 2.4.12).
-      </p>
-      <ul>
-        <li><strong>Sticky headers</strong> cover focus when users <kbd>Shift</kbd>+<kbd>Tab</kbd> up the page, and when skip links or in-page links jump to a target.</li>
-        <li><strong>Fixed bottom bars and cookie banners</strong> cover focus as users <kbd>Tab</kbd> down.</li>
-      </ul>
-<pre><code>html {
-  scroll-padding-top: 6rem;    /* the sticky header's height, in rem */
-  scroll-padding-bottom: 5rem; /* fixed bottom bar or chat button */
-}
-/* Only sticky when there's room for it */
-@media (min-height: 40em) {
-  .site-header { position: sticky; top: 0; }
-}</code></pre>
-      <p>Put cookie banners in the page flow, or make them a real modal dialog that takes focus.</p>
-    </section>
-
-    <section aria-labelledby="test">
-      <h2 id="test">How to test focus outlines</h2>
-      <ol>
-        <li><strong>Put the mouse away</strong> and <kbd>Tab</kbd> through the page, then <kbd>Shift</kbd>+<kbd>Tab</kbd> back. At every stop: can you see it at a glance?</li>
-        <li><strong>Look at the hard places:</strong> dark headers and footers, buttons on photos, brand-coloured buttons, cards with <code>overflow: hidden</code>, the selected item in a group.</li>
-        <li><strong>Measure contrast</strong> of the outline against the colours next to it with a colour picker (DevTools, or the Colour Contrast Analyser).</li>
-        <li><strong>Check forced colours:</strong> Chrome / Edge DevTools → Rendering → <em>Emulate CSS media feature forced-colors</em> → active.</li>
-        <li><strong>Use the checks panel</strong> (on the <a href="index.html#check">workshop page</a>): its live mode tells you what changed on focus and whether it’s clipped or covered.</li>
-      </ol>
-    </section>
-
-    <section aria-labelledby="ex">
-      <h2 id="ex">After the game</h2>
-      <ul class="cards">
-        <li><h3>Explain your fix</h3><p>Pick one level and explain to your neighbour why your fix works, using the words “adjacent colour”, “offset” or “inset”.</p></li>
-        <li><h3>One style for the whole site</h3><p>Which single indicator would pass levels 1 to 6? Try it in each level, then on the <a href="exercises/playground.html?page=focus-start.html">playground</a> starter.</p></li>
-      </ul>
-    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>
-        Workshop material on focus, target size and user preferences.
-        Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.
-      </p>
-    </div>
-  </footer>
-  <script src="assets/focus-game.js?v=1"></script>
+  <script src="assets/focus-game.js?v=2"></script>
 </body>
 </html>
