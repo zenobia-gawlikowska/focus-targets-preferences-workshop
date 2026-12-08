@@ -107,7 +107,7 @@
   ];
 
   var BADGES = [
-    { id: "A", name: "A", title: "First light", desc: "Get a visible focus indicator back (level 1). There’s no A-level outline criterion, so this is the basics: keyboard focus you can see at all." },
+    { id: "A", name: "✓", title: "Basic", desc: "Get a visible focus indicator back (level 1): keyboard focus you can see at all. Not a WCAG level, just the first step." },
     { id: "AA", name: "AA", title: "Conformant", desc: "Pass every level at AA: 2.4.7 Focus Visible, 1.4.11 contrast, and focus that is never hidden (2.4.11 and more)." },
     { id: "AAA", name: "AAA", title: "Gold standard", desc: "Pass every level at AAA: 2.4.13 Focus Appearance on the outline levels, and a tight fit on the hidden levels." },
     { id: "22", name: "2.2", title: "New in WCAG 2.2", desc: "Master the criteria added in WCAG 2.2: pass both “hidden” levels (2.4.11) and an inset level at AAA (2.4.13)." }
