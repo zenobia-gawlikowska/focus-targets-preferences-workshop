@@ -57,7 +57,9 @@
     .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; max-height: 40vh; overflow: auto; }
     @media (max-height: 50em) { .fq-cssbox { position: static; max-height: none; } }
     .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
-    .fq-cssbox pre { margin: 0; }
+    .fq-cssbox pre { margin: 0 0 0.5rem; }
+    #fq-code { width: 100%; font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 0.6rem 4.5rem 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); resize: vertical; }
+    #fq-code:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -170,10 +172,17 @@
       </div>
 
       <div class="fq-cssbox" aria-labelledby="fq-css-h" role="region">
-        <h3 id="fq-css-h">Your code so far</h3>
+        <h3 id="fq-css-h">Your CSS so far</h3>
+        <div id="tq-html-box" hidden>
+          <p class="pg-hint">HTML for each checkbox (pick it in the options):</p>
+          <pre><code id="tq-html"></code></pre>
+        </div>
         <div class="code-box">
-          <pre><code id="fq-code"></code></pre>
+          <label for="fq-code" class="visually-hidden">Your CSS so far</label>
+          <textarea id="fq-code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="8" aria-describedby="fq-code-hint fq-code-status"></textarea>
           <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
+          <p class="pg-hint" id="fq-code-hint">Prefer typing? Edit the CSS here: it’s tested exactly as you write it, and the options follow when your CSS matches one.</p>
+          <p class="pg-hint" id="fq-code-status" role="status"></p>
         </div>
       </div>
     </section>
@@ -194,6 +203,6 @@
       <p>Workshop material on focus, target size and user preferences. Source on <a href="https://github.com/zenobia-gawlikowska/focus-targets-preferences-workshop">GitHub</a>.</p>
     </div>
   </footer>
-  <script src="assets/target-game.js?v=3"></script>
+  <script src="assets/target-game.js?v=4"></script>
 </body>
 </html>

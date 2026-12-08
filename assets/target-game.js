@@ -190,6 +190,7 @@
 
   // ---------- building a page ----------
   function levelCss(L, s) {
+    if (typeof s.custom === "string") return s.custom;
     return L.lines.filter(function (l) { return !l.html; }).map(function (line) { return line.options[s[line.id]][1]; }).join("\n");
   }
   function levelHtml(L, s) {
@@ -200,11 +201,11 @@
     }).join("") + "</form>";
     return "<h1>What’s on</h1>" + PARTS.intro + L.parts.map(function (p) { return p === "checks" ? checks : PARTS[p]; }).join("");
   }
-  function shownCode(L, s) {
-    var out = levelCss(L, s);
+  // The HTML choice (level 5) isn't typed: show it read-only above the CSS box.
+  function showHtml(L, s) {
     var h = L.lines.filter(function (l) { return l.html; })[0];
-    if (h) out = "<!-- HTML for each checkbox -->\n" + h.options[s[h.id]][1].replace(/\{i\}/g, "1").replace(/\{t\}/g, CHECK_ITEMS[0]) + "\n\n" + out;
-    return out;
+    $("tq-html-box").hidden = !h;
+    if (h) $("tq-html").textContent = h.options[s[h.id]][1].replace(/\{i\}/g, "1").replace(/\{t\}/g, CHECK_ITEMS[0]);
   }
   function srcdoc(L, s) {
     return "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>" +
@@ -374,7 +375,17 @@
         var lab = el("label", { class: "fz-option" });
         var r = el("input", { type: "radio", name: "tq-" + line.id, value: String(i) });
         r.checked = state[line.id] === i;
-        r.addEventListener("change", function () { state[line.id] = i; evaluate(); });
+        r.addEventListener("change", function () {
+          state[line.id] = i;
+          if (!line.html && typeof state.custom === "string") {
+            // Picking a CSS option rebuilds the CSS from the options again.
+            delete state.custom;
+            L.lines.forEach(function (l2) { if (!(state[l2.id] >= 0)) state[l2.id] = L.start[l2.id]; });
+            $("fq-code-status").textContent = "Back to the options: your typed CSS was replaced.";
+            buildControls(L);
+          }
+          evaluate();
+        });
         lab.appendChild(r);
         var t = el("span");
         t.appendChild(el("strong", null, o[0]));
@@ -491,7 +502,8 @@
 
   function evaluate() {
     var L = LEVELS[current];
-    $("fq-code").textContent = shownCode(L, state);
+    if (document.activeElement !== $("fq-code")) $("fq-code").value = levelCss(L, state);
+    showHtml(L, state);
     renderPreview();
     $("fq-status").textContent = "Testing…";
     testAll(L, state).then(function (res) {
@@ -555,6 +567,7 @@
     $("fq-hint").textContent = L.hint;
     $("fq-hint-box").open = false;
     $("fq-toast").hidden = true;
+    $("fq-code-status").textContent = "";
     buildControls(L);
     renderMap();
     view.width = 640;
@@ -568,9 +581,33 @@
     if (!confirm("Forget all medals and badges and start again?")) return;
     progress = { _score: 0 }; saveProgress(); renderBadges(); open(0);
   });
+  // ---------- typing CSS by hand ----------
+  function norm(t) { return t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};:,])\s*/g, "$1").trim(); }
+  function readCss(text) {
+    var L = LEVELS[current], n = norm(text), unmatched = [];
+    state.custom = text;
+    // Where the text contains one of a line's options, select it, so the controls follow.
+    L.lines.forEach(function (line) {
+      if (line.html) return;
+      var found = -1;
+      line.options.forEach(function (o, i) { var c = norm(o[1]); if (c && n.indexOf(c) >= 0 && found < 0) found = i; });
+      document.querySelectorAll("[name=tq-" + line.id + "]").forEach(function (r) { r.checked = +r.value === found && found >= 0; });
+      if (found >= 0) state[line.id] = found; else { state[line.id] = -1; unmatched.push(line.label.toLowerCase()); }
+    });
+    $("fq-code-status").textContent = "Testing your CSS as you typed it." +
+      (unmatched.length ? " Your own version of: " + unmatched.join(", ") + " (no option selected)." : "");
+    evaluate();
+  }
+  var typing;
+  $("fq-code").addEventListener("input", function () {
+    clearTimeout(typing);
+    typing = setTimeout(function () { readCss($("fq-code").value); }, 500);
+  });
+
   document.querySelectorAll("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText($(b.getAttribute("data-copy")).textContent).then(function () {
+      var src = $(b.getAttribute("data-copy"));
+      if (navigator.clipboard) navigator.clipboard.writeText("value" in src ? src.value : src.textContent).then(function () {
         b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500);
       }, function () {});
     });
