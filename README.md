@@ -17,7 +17,7 @@ One page per topic, each with an interactive lab, how to build it, how to test i
 
 | Page | What it is |
 | --- | --- |
-| [`focus.html`](focus.html) | **Focus outlines.** Lab: outline colour, width, style and offset (including inset outlines) and a second ring, on six backgrounds. Shows contrast with what's next to the outline (1.4.11), the 2.4.13 area, clipping, label overlap and forced colours, and gives you the CSS. Also covers 2.4.11 Focus Not Obscured. |
+| [`focus.html`](focus.html) | **Focus outlines: Focus Quest.** A game with eight levels of increasing difficulty: removed outline, same-colour outline (add a gap), dark header, brand colour on a brand banner (go inset), photo background (two-tone ring), `overflow: hidden` (inset, wider for 2.4.13), sticky header and cookie banner hiding focus (2.4.11). Played with controls only; medals (AA, AAA, bonus star), points and four badges (A, AA, AAA, WCAG 2.2), saved in the browser. |
 | [`target-size.html`](target-size.html) | **Target size.** Lab: size, gap and hit-area expansion, with the 24px spacing circles drawn 3× bigger. |
 | [`font-size.html`](font-size.html) | **Font size.** Lab: the same page built four ways (px, rem text in px boxes, vw, robust), with a simulated browser font size and zoom side by side. |
 | [`motion.html`](motion.html) | **Reduced motion.** Copy-paste recipes (CSS, tokens, Sass, Tailwind, JS, React, `<picture>`, video, pause control) and a “Wrap my CSS” tool with a preview for both settings. |

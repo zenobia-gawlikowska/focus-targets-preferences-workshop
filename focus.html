@@ -6,6 +6,43 @@
   <title>Focus outlines – Focus, Targets &amp; Preferences</title>
   <meta name="description" content="Interactive lab: focus outline colour, width, offset, gaps and inset outlines, tested against different backgrounds (WCAG 2.4.7, 1.4.11, 2.4.13, 2.4.11).">
   <link rel="stylesheet" href="assets/style.css?v=2">
+  <style>
+    .fq-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+    .fq-score { font-size: 1.2rem; margin: 0; }
+    .fq-small { font: inherit; font-size: 0.9rem; min-height: 2.25rem; padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+    .fq-badges { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    .fq-badge { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+    .fq-badge.got { border: 2px solid var(--good-border); background: var(--good-bg); color: var(--text); }
+    .fq-badge-mark { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; font-weight: 800; border: 3px solid currentColor; }
+    .fq-badge.got .fq-badge-mark { background: #f2b632; color: #1d1630; border-color: #1d1630; }
+    .fq-badge-text { display: grid; gap: 0.15rem; font-size: 0.88rem; }
+    .fq-badge-text strong { font-size: 1rem; }
+    .fq-map { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+    .fq-level-btn { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; text-align: left; font: inherit; font-size: 0.92rem; min-height: 2.75rem; padding: 0.4rem 0.6rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .fq-level-btn[aria-current] { border: 2px solid var(--accent); font-weight: 700; }
+    .fq-level-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+    .fq-level-btn:focus-visible, .fq-small:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .fq-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-weight: 700; }
+    .fq-medal { font-weight: 800; font-size: 0.8rem; }
+    .fq-medal.AA { color: var(--good-border); }
+    .fq-medal.AAA { color: #b07a00; }
+    #fq-level-h:focus { outline: none; }
+    #fq-level-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .fq-toast { font-weight: 700; padding: 0.6rem 0.9rem; border-radius: 8px; background: var(--good-bg); border: 2px solid var(--good-border); }
+    .fq-note { font-size: 0.88rem; color: var(--muted); }
+    .fq-ring { margin-top: 0.5rem; }
+    .fq-scroll { position: relative; height: 15rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fffdf8; color: #17131f; color-scheme: light; }
+    .fq-head { position: sticky; top: 0; z-index: 2; height: 56px; display: flex; align-items: center; padding: 0 1rem; background: #1d1630; color: #fff; font-weight: 800; }
+    .fq-list { list-style: none; margin: 0; padding: 0.75rem 1rem 1rem; display: grid; gap: 0.75rem; }
+    .fq-item { font: 600 1rem/1 system-ui, sans-serif; height: 40px; padding: 0 1rem; border: 1px solid #1d1630; border-radius: 6px; background: #fff; color: #1d1630; cursor: pointer; }
+    .fq-item:focus-visible { outline: 3px solid #1d1630; outline-offset: 2px; }
+    .fq-banner { display: none; align-items: center; gap: 0.75rem; height: 64px; padding: 0 1rem; background: #fff; border-top: 3px solid #f2b632; box-shadow: 0 -4px 14px rgba(0,0,0,.2); font-size: 0.9rem; }
+    .fq-banner button { font: inherit; padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid #1d1630; background: #1d1630; color: #fff; }
+    #fq-scroll-wrap[data-mode=banner] .fq-banner-bottom { display: flex; position: sticky; bottom: 0; z-index: 2; }
+    #fq-scroll-wrap[data-mode=banner] .fq-scroll.banner-flow .fq-banner-bottom { display: none; }
+    #fq-scroll-wrap[data-mode=banner] .fq-scroll.banner-flow .fq-banner-top { display: flex; box-shadow: none; border-top: 0; border-bottom: 3px solid #f2b632; }
+    #fq-scroll-wrap[data-mode=banner] .fq-head { position: static; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,107 +89,74 @@
       </p>
     </section>
 
-    <section aria-labelledby="lab-h">
-      <h2 id="lab-h">The outline lab</h2>
+    <section aria-labelledby="game-h" class="fq">
+      <h2 id="game-h">Focus Quest</h2>
       <p>
-        Change the outline and the background and watch the numbers. The middle button is drawn as focused all the time.
-        The right one is real: <kbd>Tab</kbd> to it.
+        Eight levels, from easy to hard. Fix the focus indicator with the controls: no CSS to type.
+        Pass a level at <strong>AA</strong> to unlock the next one, go for <strong>AAA</strong> and the bonus star,
+        and collect all four badges. Your progress is saved in this browser.
       </p>
 
+      <div class="fq-top">
+        <p class="fq-score">Score: <strong id="fq-score">0</strong> / <span id="fq-max">0</span></p>
+        <button type="button" class="fq-small" id="fq-reset">Start the game again</button>
+      </div>
+      <h3 class="visually-hidden">Badges</h3>
+      <ul class="fq-badges" id="fq-badges"></ul>
+
+      <nav aria-label="Levels">
+        <ol class="fq-map" id="fq-map"></ol>
+      </nav>
+
       <div class="lab">
-        <form class="lab-panel lab-controls" id="fl-form" aria-labelledby="fl-controls-h">
-          <h3 id="fl-controls-h">Settings</h3>
-
-          <fieldset>
-            <legend>Start from</legend>
-            <div class="lab-presets" id="fl-presets"></div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Background</legend>
-            <div class="lab-choices" id="fl-bgs"></div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Button</legend>
-            <div class="lab-row">
-              <label for="fl-btn">Fill</label>
-              <input type="color" id="fl-btn" value="#1f5fa8">
-              <output for="fl-btn" id="fl-btn-out"></output>
-            </div>
-            <label class="lab-check"><input type="checkbox" id="fl-round"> Rounded corners</label>
-          </fieldset>
-
-          <fieldset>
-            <legend>Outline</legend>
-            <div class="lab-row">
-              <label for="fl-oc">Colour</label>
-              <input type="color" id="fl-oc" value="#1d1630">
-              <output for="fl-oc" id="fl-oc-out"></output>
-            </div>
-            <div class="lab-row">
-              <label for="fl-ow">Width</label>
-              <input type="range" id="fl-ow" min="0" max="8" step="1" value="3">
-              <output for="fl-ow" id="fl-ow-out"></output>
-            </div>
-            <div class="lab-row">
-              <label for="fl-oo">Offset</label>
-              <input type="range" id="fl-oo" min="-10" max="10" step="1" value="2" aria-describedby="fl-oo-hint">
-              <output for="fl-oo" id="fl-oo-out"></output>
-            </div>
-            <p class="pg-hint" id="fl-oo-hint">Negative offset draws the outline inside the button (inset).</p>
-            <div class="lab-row">
-              <label for="fl-os">Style</label>
-              <select id="fl-os">
-                <option>solid</option>
-                <option>dashed</option>
-                <option>dotted</option>
-                <option>double</option>
-              </select>
-              <span></span>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Second ring (box-shadow)</legend>
-            <label class="lab-check"><input type="checkbox" id="fl-halo"> Add a ring around the outline</label>
-            <div class="lab-row">
-              <label for="fl-hc">Colour</label>
-              <input type="color" id="fl-hc" value="#ffffff">
-              <output for="fl-hc" id="fl-hc-out"></output>
-            </div>
-            <div class="lab-row">
-              <label for="fl-hw">Width</label>
-              <input type="range" id="fl-hw" min="1" max="8" step="1" value="3">
-              <output for="fl-hw" id="fl-hw-out"></output>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Container</legend>
-            <label class="lab-check"><input type="checkbox" id="fl-clip"> Button flush in a box with <code>overflow: hidden</code></label>
-          </fieldset>
-        </form>
+        <div class="lab-panel lab-controls">
+          <h3 id="fq-level-h" tabindex="-1">Level</h3>
+          <p id="fq-story"></p>
+          <div id="fq-controls"></div>
+          <details id="fq-hint-box">
+            <summary>Need a hint?</summary>
+            <p id="fq-hint"></p>
+          </details>
+          <p><button type="button" class="fq-small" id="fq-restart">Restart this level</button></p>
+        </div>
 
         <div class="lab-panel">
           <h3>Preview</h3>
-          <div class="fl-stage" id="fl-stage">
+          <div class="fl-stage" id="fq-stage">
             <div class="fl-item"><button type="button" class="fl-btn" tabindex="-1" aria-hidden="true">Book tickets</button><span class="fl-caption">Not focused</span></div>
-            <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fl-measure">Book tickets</button><span class="fl-caption">Focused</span></div>
+            <div class="fl-item"><button type="button" class="fl-btn is-focused" tabindex="-1" aria-hidden="true" id="fq-measure">Book tickets</button><span class="fl-caption">Focused</span></div>
             <div class="fl-item"><button type="button" class="fl-btn">Book tickets</button><span class="fl-caption">Try it: Tab here</span></div>
           </div>
-
-          <h4 id="fl-results-h">Results</h4>
-          <ul class="verdicts" id="fl-results" aria-labelledby="fl-results-h" aria-live="polite"></ul>
-
-          <h4>Your CSS</h4>
-          <div class="code-box">
-            <pre><code id="fl-code"></code></pre>
-            <button type="button" class="copy-btn" data-copy="fl-code">Copy</button>
+          <div id="fq-scroll-wrap" hidden>
+            <div class="fq-scroll" id="fq-scroll" aria-label="Mini page: Tab through it">
+              <div class="fq-banner fq-banner-top">We use cookies. <button type="button" tabindex="-1">OK</button></div>
+              <div class="fq-head">Harbour Cinema</div>
+              <ul class="fq-list">
+                <li><button type="button" class="fq-item">Film 1</button></li>
+                <li><button type="button" class="fq-item">Film 2</button></li>
+                <li><button type="button" class="fq-item">Film 3</button></li>
+                <li><button type="button" class="fq-item">Film 4</button></li>
+                <li><button type="button" class="fq-item">Film 5</button></li>
+                <li><button type="button" class="fq-item">Film 6</button></li>
+                <li><button type="button" class="fq-item">Film 7</button></li>
+                <li><button type="button" class="fq-item">Film 8</button></li>
+              </ul>
+              <div class="fq-banner fq-banner-bottom">We use cookies to remember your seats. <button type="button" tabindex="-1">OK</button></div>
+            </div>
+            <p class="pg-hint">Every button gets focused for real, going down and back up. You can Tab through it yourself too.</p>
           </div>
 
-          <h4>The same outline on every background</h4>
-          <div class="fl-grid" id="fl-grid"></div>
+          <p class="fq-toast" id="fq-toast" role="status" hidden></p>
+          <h4 id="fq-goals-h">Goals</h4>
+          <ul class="verdicts" id="fq-goals" aria-labelledby="fq-goals-h"></ul>
+          <p id="fq-status" role="status"></p>
+          <p><button type="button" class="button" id="fq-next" disabled>Next level →</button></p>
+
+          <h4>The CSS you just built</h4>
+          <div class="code-box">
+            <pre><code id="fq-code"></code></pre>
+            <button type="button" class="copy-btn" data-copy="fq-code">Copy</button>
+          </div>
         </div>
       </div>
     </section>
@@ -252,24 +256,10 @@
     </section>
 
     <section aria-labelledby="ex">
-      <h2 id="ex">Exercises</h2>
+      <h2 id="ex">After the game</h2>
       <ul class="cards">
-        <li>
-          <h3>1. Break it</h3>
-          <p>Start from “Your brand colour” and find three backgrounds where it fails. Which number in the results tells you why?</p>
-        </li>
-        <li>
-          <h3>2. Fix it without changing the colour</h3>
-          <p>Keep the outline colour the same as the button. Get every background to pass using only offset and width.</p>
-        </li>
-        <li>
-          <h3>3. Go inset</h3>
-          <p>Turn on “overflow: hidden”. What happens to an outside outline? Find the smallest inset outline that passes 2.4.13 without touching the label.</p>
-        </li>
-        <li>
-          <h3>4. One style for the whole site</h3>
-          <p>Build a two-tone indicator that passes on all six backgrounds. Copy the CSS and try it on the <a href="exercises/playground.html">playground</a> page.</p>
-        </li>
+        <li><h3>Explain your fix</h3><p>Pick one level and explain to your neighbour why your fix works, using the words “adjacent colour”, “offset” or “inset”.</p></li>
+        <li><h3>One style for the whole site</h3><p>Which single indicator would pass levels 1 to 6? Try it in each level, then on the <a href="exercises/playground.html?page=focus-start.html">playground</a> starter.</p></li>
       </ul>
     </section>
   </main>
@@ -282,6 +272,6 @@
       </p>
     </div>
   </footer>
-  <script src="assets/focus-lab.js?v=1"></script>
+  <script src="assets/focus-game.js?v=1"></script>
 </body>
 </html>
