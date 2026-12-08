@@ -686,7 +686,10 @@
       renderBadges();
       renderMap();
     }
-    $("fq-next").disabled = !(p.AA) || current === LEVELS.length - 1;
+    var last = current === LEVELS.length - 1;
+    $("fq-next").hidden = last;
+    $("fq-next").disabled = !p.AA;
+    $("fq-end").hidden = !(last && p.AA);
     $("fq-status").textContent = aaa && bonus ? "Perfect: AAA and the bonus." : aaa ? "AAA reached. Can you get the bonus?" : aa ? "AA reached: level passed. Go for AAA?" : "Not passing yet.";
   }
 
