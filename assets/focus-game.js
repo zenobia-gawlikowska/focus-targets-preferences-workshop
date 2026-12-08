@@ -91,25 +91,25 @@
     {
       id: "sticky", title: "Under the header", kind: "hidden", mode: "sticky",
       story: "The site header sticks to the top. Pressing Shift+Tab to go back up, focus scrolls in right underneath it.",
-      hint: "Tell the browser to keep focus clear of the header with scroll-padding-top. How tall is the header?",
+      hint: "Tell the browser to keep focus clear of the header with scroll-padding-top. How tall is the header? Add room for the outline (3px wide, 2px gap) too.",
       controls: ["spt"],
       start: { spt: 0, spb: 0, banner: "fixed" },
-      bonus: { label: "Padding no bigger than header + 16px, so the page doesn’t jump too far", test: function (s) { return s.spt <= 72; } }
+      bonus: { label: "Exact: within 4px of the smallest padding that works", test: function (s) { return s.spt >= 60 && s.spt <= 64; } }
     },
     {
       id: "cookie", title: "The cookie monster", kind: "hidden", mode: "banner",
       story: "A cookie banner is stuck to the bottom of the window. Tabbing down, focus ends up behind it.",
-      hint: "Either reserve space with scroll-padding-bottom, or move the banner into the page so it covers nothing.",
+      hint: "Either reserve space with scroll-padding-bottom (the banner’s height plus room for the outline), or move the banner into the page so it covers nothing.",
       controls: ["banner", "spb"],
-      start: { spt: 0, spb: 0, banner: "fixed" },
+      start: { spt: 8, spb: 0, banner: "fixed" },
       bonus: { label: "Best fix: banner in the page flow", test: function (s) { return s.banner === "flow"; } }
     }
   ];
 
   var BADGES = [
     { id: "A", name: "A", title: "First light", desc: "Get a visible focus indicator back (level 1). There’s no A-level outline criterion, so this is the basics: keyboard focus you can see at all." },
-    { id: "AA", name: "AA", title: "Conformant", desc: "Pass every level at AA: 2.4.7 Focus Visible, 1.4.11 contrast, 2.4.11 Focus Not Obscured." },
-    { id: "AAA", name: "AAA", title: "Gold standard", desc: "Pass every level at AAA: 2.4.13 Focus Appearance and 2.4.12 Focus Not Obscured (Enhanced)." },
+    { id: "AA", name: "AA", title: "Conformant", desc: "Pass every level at AA: 2.4.7 Focus Visible, 1.4.11 contrast, and focus that is never hidden (2.4.11 and more)." },
+    { id: "AAA", name: "AAA", title: "Gold standard", desc: "Pass every level at AAA: 2.4.13 Focus Appearance on the outline levels, and a tight fit on the hidden levels." },
     { id: "22", name: "2.2", title: "New in WCAG 2.2", desc: "Master the criteria added in WCAG 2.2: pass both “hidden” levels (2.4.11) and an inset level at AAA (2.4.13)." }
   ];
 
@@ -321,30 +321,42 @@
   // ---------- hidden judging (real focus in a scroll box) ----------
   function judgeHidden(L, s) {
     var box = $("fq-scroll");
-    box.style.scrollPaddingTop = s.spt + "px";
-    box.style.scrollPaddingBottom = s.spb + "px";
+    // On the cookie level the top isn't the exercise: keep the outline clear of the edge.
+    box.style.scrollPaddingTop = (L.mode === "banner" ? 8 : s.spt) + "px";
+    // The side that isn't the exercise always gets 8px, so the outline clears the box's edge.
+    box.style.scrollPaddingBottom = (L.mode === "sticky" ? 8 : Math.max(8, s.spb)) + "px";
     box.classList.toggle("banner-flow", s.banner === "flow");
     var buttons = Array.prototype.slice.call(box.querySelectorAll(".fq-item"));
     var prev = document.activeElement, keepY = window.scrollY;
     var worstState = "visible", where = "", by = "";
     var rank = { visible: 0, partly: 1, hidden: 2 };
-    function check(btn, dir) {
-      btn.focus({ preventScroll: false });
-      var r = btn.getBoundingClientRect(), b = box.getBoundingClientRect();
+    var OUTLINE = 5; // the mini page's focus outline: 3px wide, 2px offset
+    var worstRing = "visible", ringWhere = "", ringBy = "";
+    function coverage(r, b) {
       var bad = 0, n = 0, coverer = null;
-      [0.2, 0.5, 0.8].forEach(function (fx) {
-        [0.2, 0.5, 0.8].forEach(function (fy) {
+      [0.02, 0.2, 0.5, 0.8, 0.98].forEach(function (fx) {
+        [0.02, 0.2, 0.5, 0.8, 0.98].forEach(function (fy) {
           n++;
           var x = r.left + r.width * fx, y = r.top + r.height * fy;
-          if (x < b.left || x > b.right || y < b.top || y > b.bottom) { bad++; return; }
+          if (x < b.left || x > b.right || y < b.top || y > b.bottom) { bad++; coverer = coverer || "the edge of the box"; return; }
           var hit = document.elementFromPoint(x, y);
-          if (!hit || hit === btn || btn.contains(hit)) return;
+          if (!hit || hit.closest(".fq-item") || hit.closest(".fq-list")) return;
           bad++;
           coverer = hit.closest(".fq-head") ? "the header" : hit.closest(".fq-banner") ? "the cookie banner" : "something";
         });
       });
-      var st = bad === 0 ? "visible" : bad === n ? "hidden" : "partly";
-      if (rank[st] > rank[worstState]) { worstState = st; where = btn.textContent + (dir === "back" ? " (Shift+Tab)" : " (Tab)"); by = coverer || "the edge"; }
+      return { state: bad === 0 ? "visible" : bad === n ? "hidden" : "partly", by: coverer };
+    }
+    function check(btn, dir) {
+      btn.focus({ preventScroll: false });
+      var r = btn.getBoundingClientRect(), b = box.getBoundingClientRect();
+      var label = btn.textContent + (dir === "back" ? " (Shift+Tab)" : " (Tab)");
+      // The button itself (2.4.11) ...
+      var c = coverage({ left: r.left + 2, top: r.top + 2, width: r.width - 4, height: r.height - 4 }, b);
+      if (rank[c.state] > rank[worstState]) { worstState = c.state; where = label; by = c.by || "the edge"; }
+      // ... and its whole outline (2.4.12, what you actually see).
+      var o = coverage({ left: r.left - OUTLINE, top: r.top - OUTLINE, width: r.width + 2 * OUTLINE, height: r.height + 2 * OUTLINE }, b);
+      if (rank[o.state] > rank[worstRing]) { worstRing = o.state; ringWhere = label; ringBy = o.by || "the edge"; }
     }
     box.scrollTop = 0;
     buttons.forEach(function (b) { check(b, "fwd"); });
@@ -353,13 +365,15 @@
     if (prev && prev.focus) prev.focus({ preventScroll: true });
     window.scrollTo(window.scrollX, keepY);
 
-    var head = L.mode === "sticky" ? "header" : "banner";
+    var needTop = 56 + OUTLINE, needBottom = 64 + OUTLINE;
+    var tight = L.mode === "sticky" ? s.spt <= needTop + 20 : (s.banner === "flow" || s.spb <= needBottom + 20);
     return [
-      { level: "AA", label: "Focus is never entirely hidden (2.4.11)", ok: worstState !== "hidden",
-        note: worstState === "hidden" ? where + " disappears behind " + by + "." : "" },
-      { level: "AAA", label: "Focus is never even partly hidden (2.4.12)", ok: worstState === "visible",
-        note: worstState === "partly" ? where + " is partly behind " + by + "." : "" }
-    ].concat(L.mode === "sticky" ? [] : []).filter(function () { return head; });
+      { level: "AA", label: "Focus is never hidden: not the button, not its outline", ok: worstState === "visible" && worstRing === "visible",
+        note: worstState === "hidden" ? where + " disappears behind " + by + "."
+          : worstState === "partly" ? where + " is partly behind " + by + "."
+          : worstRing !== "visible" ? "The outline of " + ringWhere + " is cut off by " + ringBy + ". Leave room for the outline too: its 3px plus the 2px gap." : "" },
+      { level: "AAA", label: "Tight fit: no more than 20px of extra padding, so the page doesn’t jump further than it has to", ok: worstRing === "visible" && tight }
+    ];
   }
 
   // "Any colour": a colour picker next to the swatches.
