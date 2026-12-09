@@ -490,3 +490,52 @@ body.cin { --night: #1d1630; --gold: #f2b632; --paper: #fffdf8; --ink: #17131f; 
 .recipes > li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; min-width: 0; }
 .page .recipes h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
 .recipes p { margin: 0 0 0.35rem; }
+
+/* ---------- Quest pages: shared layout (assets/quest-ui.js) ---------- */
+
+@media (min-width: 60rem) { .lab.fq-lab { grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); } }
+.page .lab-panel h4.fq-part { margin: 1.25rem 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.page .lab-panel h4.fq-part:first-of-type { margin-top: 0.5rem; }
+.fq-task { border: 1px solid var(--accent); border-radius: 8px; padding: 0.25rem 0.75rem 0.5rem; background: var(--bg); }
+.fq-task .verdicts { margin-top: 0.4rem; }
+.fq-task .fq-note { margin: 0; }
+.fq-mode { margin: 0 0 0.75rem; }
+
+/* Options or CSS, one at a time. The CSS box sits in the panel, not stuck to the window. */
+.lab-panel .fq-cssbox { position: static; max-height: none; overflow: visible; margin: 0 0 0.75rem; padding: 0; border: 0; background: none; }
+.lab-panel .fq-cssbox h3 { font-size: 0.95rem; }
+.lab-panel.fq-mode-css #fq-controls { display: none; }
+.lab-panel.fq-mode-options .fq-cssbox { display: none; }
+.lab-panel .fq-cssbox textarea { min-height: 12rem; }
+
+/* Badges: one compact row; the descriptions are in "How to earn the badges". */
+.fq-badges.compact { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
+.fq-badges.compact .fq-badge { padding: 0.3rem 0.75rem 0.3rem 0.35rem; gap: 0.5rem; border-radius: 999px; }
+.fq-badges.compact .fq-badge-mark { width: 2rem; height: 2rem; font-size: 0.7rem; border-width: 2px; }
+.fq-badges.compact .fq-badge-text > span {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.fq-badges.compact .fq-badge-text strong { font-size: 0.9rem; }
+.fq-badge-how { margin: 0 0 1rem; font-size: 0.92rem; }
+.fq-badge-how ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+
+/* Contrast rows that don't apply in the current setup. */
+.fq-contrast tr.na td { color: var(--muted); }
+.fq-contrast tr.na td:last-child { font-style: italic; font-weight: 400; }
+
+/* Previews are screens: always wider than tall. */
+#fz-frame-wrap, #mq-frame-wrap { height: auto !important; aspect-ratio: 16 / 10; }
+
+/* Full screen preview */
+.fq-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.page .fq-preview-head h3 { margin: 0; }
+.lab-panel.is-full { overflow: auto; padding: 1.5rem max(1.5rem, calc((100vw - 90rem) / 2)); background: var(--surface); }
+.lab-panel.is-full #fz-frame-wrap, .lab-panel.is-full #mq-frame-wrap { aspect-ratio: auto; height: 72vh !important; }
+.lab-panel.is-full #tq-frame-wrap { max-height: 72vh; }
+.lab-panel.is-full .fl-stage { min-height: 50vh; }
+.lab-panel::backdrop { background: var(--bg); }
+/* Next level only appears once the level is passed; "Not passing yet" says why. */
+.fq-task #fq-next:disabled { display: none; }
+/* Long notes on failing goals: two lines here; the details are in the preview results. */
+.fq-task .verdicts .fq-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

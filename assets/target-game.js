@@ -171,7 +171,7 @@
     catch (e) { $("fq-storage").hidden = false; }
   }
   var progress = loadProgress();
-  var current = 0, state = {}, view = { width: 640, overlay: true, magnify: 2 };
+  var current = 0, state = {}, view = { width: 640, overlay: true, magnify: 1 };
 
   function unlocked(i) { return i === 0 || (progress[LEVELS[i - 1].id] || {}).AA || (progress[LEVELS[i].id] || {}).AA; }
   function maxScore() { return LEVELS.length * (POINTS.AA + POINTS.AAA + POINTS.bonus); }
@@ -435,13 +435,13 @@
     var L = LEVELS[current];
     var avail = wrap.clientWidth;
     // Magnified: real 2×, scroll sideways if needed. Otherwise fit the panel.
-    var scale = view.magnify > 1 ? view.magnify : Math.min(1, avail / view.width);
+    var scale = view.magnify > 1 ? view.magnify : Math.min(window.fqPreviewMax || 1, avail / view.width);
     preview.style.width = view.width + "px";
     preview.style.height = VIEW_H + "px";
     preview.style.transform = "scale(" + scale + ")";
     sizer.style.width = view.width * scale + "px";
     sizer.style.height = VIEW_H * scale + "px";
-    wrap.style.height = Math.min(VIEW_H * scale, 36 * 16) + "px";
+    wrap.style.height = Math.min(VIEW_H * scale, window.fqPreviewMax > 1 ? window.innerHeight * 0.72 : 36 * 16) + "px";
     $("tq-sim-note").textContent = "Simulated window: " + view.width + " CSS px wide, shown at " + Math.round(scale * 100) + "%." +
       (scale > 1 ? " Magnified so you can see the circles; all sizes are real CSS px." : "");
     load(preview, srcdoc(L, state)).then(function (doc) {

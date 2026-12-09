@@ -357,7 +357,7 @@
   var preview = $("fz-preview"), wrap = $("fz-frame-wrap");
   function renderPreview() {
     var L = LEVELS[current], css = levelCss(L, state);
-    var avail = wrap.clientWidth, fit = Math.min(1, avail / VIEW_W);
+    var avail = wrap.clientWidth, fit = Math.min(window.fqPreviewMax || 1, avail / VIEW_W);
     var h = wrap.clientHeight;
     preview.style.width = VIEW_W / sim.zoom + "px";
     preview.style.height = h / fit / sim.zoom + "px";

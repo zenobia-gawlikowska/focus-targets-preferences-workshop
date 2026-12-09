@@ -450,7 +450,7 @@
   var preview = $("mq-preview"), wrap = $("mq-frame-wrap");
   function renderPreview() {
     var L = LEVELS[current], css = levelCss(L, state);
-    var fit = Math.min(1, wrap.clientWidth / VIEW_W);
+    var fit = Math.min(window.fqPreviewMax || 1, wrap.clientWidth / VIEW_W);
     preview.style.width = VIEW_W + "px";
     preview.style.height = wrap.clientHeight / fit + "px";
     preview.style.transform = "scale(" + fit + ")";

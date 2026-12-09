@@ -409,37 +409,43 @@
     var pairs = [];
     var bgName = L.bgName.charAt(0).toUpperCase() + L.bgName.slice(1);
     var bgList = L.bg.length > 1 ? L.bg : [L.bg[0]];
+    // Which colours actually touch the outline? Only those rows count.
+    var inset = state.ow > 0 && state.oo + state.ow <= 0;   // drawn on the button only
+    var touchesButton = state.ow > 0 && state.oo <= 0;      // no gap between them
+    var touchesBg = state.ow > 0 && !inset && !state.halo;  // a ring outside would cover the background
     if (state.ow > 0) {
-      // With a ring outside it, the outline no longer touches the background.
       if (!state.halo) bgList.forEach(function (c, i) {
-        pairs.push(["Outline", state.oc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c]);
+        pairs.push(["Outline", state.oc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c, touchesBg,
+          inset ? "inset: drawn on the button, not the page" : ""]);
       });
-      pairs.push(["Outline", state.oc, "Button", L.btn]);
+      pairs.push(["Outline", state.oc, "Button", L.btn, touchesButton,
+        touchesButton ? "" : "there’s a gap: the outline doesn’t touch the button"]);
     }
     if (state.halo) {
       bgList.forEach(function (c, i) {
-        pairs.push(["Ring", state.hc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c]);
+        pairs.push(["Ring", state.hc, bgList.length > 1 ? "Photo, " + (L.photo ? PHOTO_NAMES[i] : "part " + (i + 1)) : bgName, c, true, ""]);
       });
-      if (state.ow > 0) pairs.push(["Outline", state.oc, "Ring", state.hc]);
+      if (state.ow > 0) pairs.push(["Outline", state.oc, "Ring", state.hc, true, ""]);
     }
     if (!pairs.length) {
       var tr0 = el("tr"); var td0 = el("td", { colspan: "4" }, "No outline yet: turn the width up to see its contrast.");
       tr0.appendChild(td0); body.appendChild(tr0); return;
     }
+    // Rows that count first; the others greyed out at the end, never red.
+    pairs.sort(function (a, b) { return (b[4] ? 1 : 0) - (a[4] ? 1 : 0); });
     pairs.forEach(function (pr) {
       var r = ratio(pr[1], pr[3]), rt = rate(r);
-      var tr = el("tr", { class: rt.cls });
+      var tr = el("tr", { class: pr[4] ? rt.cls : "na" });
       var a = el("td"); var sa = el("span", { class: "swatch", "aria-hidden": "true" }); sa.style.background = pr[1];
       a.appendChild(sa); a.appendChild(document.createTextNode(" " + pr[0] + " " + pr[1]));
       var b = el("td"); var sb = el("span", { class: "swatch", "aria-hidden": "true" }); sb.style.background = pr[3];
       b.appendChild(sb); b.appendChild(document.createTextNode(" " + pr[2] + " " + pr[3]));
       tr.appendChild(a); tr.appendChild(b);
       tr.appendChild(el("td", null, fmt(r)));
-      tr.appendChild(el("td", null, rt.word + (rt.stars ? " " + rt.stars : "")));
+      tr.appendChild(el("td", null, pr[4] ? rt.word + (rt.stars ? " " + rt.stars : "") : "Doesn’t count here (" + pr[5] + ")"));
       body.appendChild(tr);
     });
     // Which pair actually matters for this setup?
-    var inset = state.ow > 0 && state.oo + state.ow <= 0;
     $("fq-contrast-tip").textContent = inset
       ? "Your outline is inset, so “Outline against Button” is the one that counts."
       : state.halo
