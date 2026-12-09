@@ -54,6 +54,19 @@
   var toolsH = el("h4", { class: "fq-part", id: "fq-tools-h" }, "Tools");
   task.insertAdjacentElement("afterend", toolsH);
 
+  // The brief (level title, Problem, Your task) goes above both columns, so
+  // Tools and Preview sit side by side and you see the effect of each change.
+  var brief = el("section", { class: "lab-panel fq-brief", "aria-labelledby": "fq-level-h" });
+  var briefGrid = el("div", { class: "fq-brief-grid" });
+  var problem = el("div", { class: "fq-problem" });
+  brief.appendChild(levelH);
+  problem.appendChild(problemH);
+  problem.appendChild(story);
+  briefGrid.appendChild(problem);
+  briefGrid.appendChild(task);
+  brief.appendChild(briefGrid);
+  lab.parentNode.insertBefore(brief, lab);
+
   // ---------- Options or CSS: one at a time ----------
   var KEY = "fq-tool-mode";
   var mode = load(KEY) === "css" ? "css" : "options";
@@ -116,10 +129,10 @@
   function toTask() {
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        var top = lab.getBoundingClientRect().top;
+        var top = brief.getBoundingClientRect().top;
         // Already near the top of the window? Leave it.
         if (top >= 0 && top < 120) return;
-        lab.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+        brief.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
       });
     });
   }

@@ -516,12 +516,21 @@
     var box = $("fq-controls");
     box.textContent = "";
     var c = L.controls;
-    function addRange(key, label, min, max, unit, hint) {
+    // Photo and its slider move the picture, not the CSS: they live right under the preview.
+    var sim = $("fq-photo-controls");
+    if (!sim) {
+      sim = el("div", { class: "fq-photo-controls", id: "fq-photo-controls", role: "group", "aria-label": "Photo behind the buttons" });
+      $("fq-stage").insertAdjacentElement("afterend", sim);
+    }
+    sim.textContent = "";
+    sim.hidden = c.indexOf("scene") < 0 && c.indexOf("pos") < 0;
+    function addRange(key, label, min, max, unit, hint, where) {
+      var target = where || box;
       var r = range("fq-" + key, min, max, state[key]);
       var o = el("output", { for: "fq-" + key }, state[key] + unit);
       r.addEventListener("input", function () { state[key] = +r.value; o.textContent = state[key] + unit; evaluate(); });
-      box.appendChild(controlRow("fq-" + key, label, r, o));
-      if (hint) box.appendChild(el("p", { class: "pg-hint" }, hint));
+      target.appendChild(controlRow("fq-" + key, label, r, o));
+      if (hint) target.appendChild(el("p", { class: "pg-hint" }, hint));
     }
     if (c.indexOf("scene") >= 0) {
       var fsS = el("fieldset");
@@ -536,9 +545,9 @@
         chS.appendChild(lab);
       });
       fsS.appendChild(chS);
-      box.appendChild(fsS);
+      sim.appendChild(fsS);
     }
-    if (c.indexOf("pos") >= 0) addRange("pos", "Slide the photo", 0, 100, "%", "Move the photo behind the buttons and watch the contrast checker.");
+    if (c.indexOf("pos") >= 0) addRange("pos", "Slide the photo", 0, 100, "%", "Move the photo behind the buttons and watch the contrast checker.", sim);
     if (c.indexOf("oc") >= 0) {
       var fs = el("fieldset");
       fs.appendChild(el("legend", null, "Outline colour"));

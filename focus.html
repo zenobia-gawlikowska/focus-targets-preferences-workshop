@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Focus outlines – Focus, Targets &amp; Preferences</title>
   <meta name="description" content="Interactive lab: focus outline colour, width, offset, gaps and inset outlines, tested against different backgrounds (WCAG 2.4.7, 1.4.11, 2.4.13, 2.4.11).">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
   <style>
     /* Class styles like .button { display: inline-block } would otherwise beat the hidden attribute. */
     [hidden] { display: none !important; }
@@ -71,6 +71,11 @@
     .fq-cssbox { position: sticky; bottom: 0; z-index: 5; margin-top: 1rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.75rem 1rem; }
     @media (max-height: 50em) { .fq-cssbox { position: static; } }
     .fq-cssbox h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+    .fq-photo-controls { margin: 0.75rem 0 0.5rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .fq-photo-controls fieldset { border: 0; margin: 0 0 0.4rem; padding: 0; }
+    .fq-photo-controls legend { font-weight: 700; padding: 0; margin-bottom: 0.3rem; }
+    .fq-photo-controls .lab-row { grid-template-columns: 9rem minmax(0, 1fr) 3.5rem; }
+    .fq-photo-controls .pg-hint { margin: 0.2rem 0 0; }
     .fq-cssbox pre { margin: 0; }
     #fq-code { width: 100%; font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 0.6rem 4.5rem 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); resize: vertical; }
     #fq-code:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -199,7 +204,7 @@
     </section>
 
   </main>
-  <script src="assets/focus-game.js?v=12"></script>
-  <script src="assets/quest-ui.js?v=2"></script>
+  <script src="assets/focus-game.js?v=13"></script>
+  <script src="assets/quest-ui.js?v=3"></script>
 </body>
 </html>

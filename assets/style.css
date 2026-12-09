@@ -539,3 +539,12 @@ body.cin { --night: #1d1630; --gold: #f2b632; --paper: #fffdf8; --ink: #17131f; 
 .fq-task #fq-next:disabled { display: none; }
 /* Long notes on failing goals: two lines here; the details are in the preview results. */
 .fq-task .verdicts .fq-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Brief above, Tools and Preview side by side below. */
+.fq-brief { margin: 1.5rem 0 1rem; }
+.page .fq-brief > h3 { margin: 0 0 0.25rem; }
+.fq-brief-grid { display: grid; gap: 0.75rem 2rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 60rem) { .fq-brief-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } }
+.fq-brief .fq-problem p { margin-top: 0; }
+.fq-brief .fq-task { margin-top: 0.5rem; }
+.page .lab-panel h4.fq-part#fq-tools-h { margin-top: 0; }
