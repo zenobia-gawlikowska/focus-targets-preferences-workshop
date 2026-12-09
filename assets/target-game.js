@@ -324,6 +324,17 @@
     if (text != null) e.textContent = text;
     return e;
   }
+
+  // Goal status: ✓ done, ✗ AA not met yet, – optional (AAA, ★) not met yet.
+  // Not circles: those look like radio buttons. Screen readers get words.
+  function goalMark(g) {
+    var st = el("strong");
+    var sym = el("span", { "aria-hidden": "true" }, g.ok ? "✓ " : g.level === "AA" ? "✗ " : "– ");
+    st.appendChild(sym);
+    st.appendChild(el("span", { class: "visually-hidden" }, g.ok ? "Done: " : "Not done: "));
+    st.appendChild(document.createTextNode(g.level + " "));
+    return st;
+  }
   function li(cls, text) { var e = el("li", { class: cls }); e.textContent = text; return e; }
   function size(t) { return Math.round(t.w) + " × " + Math.round(t.h) + "px"; }
 
@@ -478,7 +489,7 @@
       tr.appendChild(el("th", { scope: "row" }, r.cond.name));
       tr.appendChild(el("td", null, r.fails.length ? "✗ " + r.fails.length + " fail" : "✓"));
       tr.appendChild(el("td", null, r.res.overlaps.length ? "✗ " + r.res.overlaps.length : "✓"));
-      tr.appendChild(el("td", null, r.small.length ? "○ " + r.small.length + " under 44px" : "✓"));
+      tr.appendChild(el("td", null, r.small.length ? "– " + r.small.length + " under 44px" : "✓"));
       var td = el("td");
       var show = el("button", { type: "button", class: "fq-small" }, "Show");
       show.setAttribute("aria-label", "Show " + r.cond.name + " in the preview");
@@ -523,7 +534,7 @@
       list.textContent = "";
       goals.forEach(function (g) {
         var item = el("li", { class: g.ok ? "pass" : (g.level === "AA" ? "fail" : "info") });
-        item.appendChild(el("strong", null, (g.ok ? "✓ " : "○ ") + g.level + " "));
+        item.appendChild(goalMark(g));
         item.appendChild(document.createTextNode(g.label));
         if (g.note) { item.appendChild(el("br")); item.appendChild(el("span", { class: "fq-note" }, g.note.charAt(0).toUpperCase() + g.note.slice(1) + ".")); }
         list.appendChild(item);

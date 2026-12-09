@@ -285,6 +285,17 @@
     return e;
   }
 
+  // Goal status: ✓ done, ✗ AA not met yet, – optional (AAA, ★) not met yet.
+  // Not circles: those look like radio buttons. Screen readers get words.
+  function goalMark(g) {
+    var st = el("strong");
+    var sym = el("span", { "aria-hidden": "true" }, g.ok ? "✓ " : g.level === "AA" ? "✗ " : "– ");
+    st.appendChild(sym);
+    st.appendChild(el("span", { class: "visually-hidden" }, g.ok ? "Done: " : "Not done: "));
+    st.appendChild(document.createTextNode(g.level + " "));
+    return st;
+  }
+
   function renderBadges() {
     var shelf = $("fq-badges");
     shelf.textContent = "";
@@ -459,7 +470,7 @@
       list.textContent = "";
       goals.concat([{ level: "★", label: "Bonus: " + L.bonus.label, ok: bonus }]).forEach(function (g) {
         var item = el("li", { class: g.ok ? "pass" : (g.level === "AA" ? "fail" : "info") });
-        item.appendChild(el("strong", null, (g.ok ? "✓ " : "○ ") + g.level + " "));
+        item.appendChild(goalMark(g));
         item.appendChild(document.createTextNode(g.label));
         if (g.note) { item.appendChild(el("br")); item.appendChild(el("span", { class: "fq-note" }, cap(g.note) + ".")); }
         list.appendChild(item);
