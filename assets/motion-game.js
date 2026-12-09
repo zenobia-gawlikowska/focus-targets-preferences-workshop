@@ -600,7 +600,16 @@
     typing = setTimeout(function () { readCss($("fq-code").value); }, 500);
   });
 
-  // The Copy button for the CSS box is wired by motion-lab.js (data-copy-value).
+  // Copy button for the CSS box.
+  document.querySelectorAll("[data-copy-value]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText($(b.getAttribute("data-copy-value")).value).then(function () {
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = "Copy"; }, 1500);
+      }, function () {});
+    });
+  });
   var rt;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(renderPreview, 200); });
 

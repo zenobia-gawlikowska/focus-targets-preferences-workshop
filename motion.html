@@ -85,9 +85,6 @@
       Some people get dizzy, sick or a migraine from movement on screen, so they turn on <strong>reduce motion</strong>
       in their system settings. Fix six pages, from easy to hard, so they calm down for those people and stay lively for everyone else.
     </p>
-    <ul class="pg-summary" aria-live="polite">
-      <li>Reduced motion in your browser right now: <strong data-pref="motion">checking…</strong> (the game doesn’t need it: it tests both settings for you)</li>
-    </ul>
 
     <section aria-labelledby="game-h">
       <h2 id="game-h" class="visually-hidden">The game</h2>
@@ -166,250 +163,16 @@
       </div>
     </section>
 
-    <section aria-labelledby="rule">
-      <h2 id="rule">The one thing to remember</h2>
-      <div class="two-col">
-        <div>
-          <h4>Motion as an extra (recommended)</h4>
-          <div class="code-box">
-<pre><code id="r-nopref">@media (prefers-reduced-motion: no-preference) {
-  /* everything that moves goes here */
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-nopref">Copy</button>
-          </div>
-          <p>Still by default; moving only for people who haven’t asked otherwise. You can’t forget a rule, and old browsers get the still version.</p>
-        </div>
-        <div>
-          <h4>Turning it off afterwards</h4>
-          <div class="code-box">
-<pre><code id="r-reduce">@media (prefers-reduced-motion: reduce) {
-  /* switch motion off here */
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-reduce">Copy</button>
-          </div>
-          <p>Fine for fixing existing CSS, but every new animation needs its own “off” rule, and someone will forget one.</p>
-        </div>
-      </div>
-      <p><strong>“Reduce” doesn’t mean “none”.</strong> Swap slides, zooms and parallax for a short fade, or nothing. A loading spinner or progress bar can stay: it tells people something is happening.</p>
-    </section>
-
-    <section aria-labelledby="tool-h" class="mo-tool">
-      <h2 id="tool-h">Toolbox: wrap my CSS</h2>
-      <p>
-        Paste your CSS. The tool finds animations, transitions and smooth scrolling and moves them into the media query.
-        Everything else stays where it was. Then preview the result with motion allowed and with reduced motion.
-      </p>
-      <div class="mo-grid">
-        <div>
-          <label for="mo-in">Your CSS</label>
-          <textarea id="mo-in" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-        </div>
-        <div>
-          <label for="mo-out">Result</label>
-          <div class="code-box">
-            <textarea id="mo-out" readonly spellcheck="false"></textarea>
-            <button type="button" class="copy-btn" data-copy-value="mo-out">Copy</button>
-          </div>
-        </div>
-      </div>
-      <fieldset class="lab-controls">
-        <legend>How to wrap it</legend>
-        <div class="lab-choices">
-          <label><input type="radio" name="mo-mode" value="nopref" checked> Move motion into <code>no-preference</code> (recommended)</label>
-          <label><input type="radio" name="mo-mode" value="reduce"> Keep my CSS, add a <code>reduce</code> block that switches it off</label>
-          <label><input type="radio" name="mo-mode" value="fade"> Keep my CSS, replace movement with a quick fade under <code>reduce</code></label>
-        </div>
-      </fieldset>
-      <p id="mo-summary" aria-live="polite"></p>
-
-      <h3>Preview the result</h3>
-      <fieldset class="lab-controls">
-        <legend>Preview as if the user has</legend>
-        <div class="lab-choices">
-          <label><input type="radio" name="mo-pref" value="no-preference" checked> no preference (motion allowed)</label>
-          <label><input type="radio" name="mo-pref" value="reduce"> reduced motion on</label>
-        </div>
-      </fieldset>
-      <iframe id="mo-frame" title="Preview of the result" sandbox="allow-same-origin"></iframe>
-      <p id="mo-running" aria-live="polite"></p>
-      <p class="pg-hint">The preview fakes the setting by rewriting the media query, so it works whatever your system setting is. Hover the card to see hover motion.</p>
-    </section>
-
-    <section aria-labelledby="recipes-h">
-      <h2 id="recipes-h">Recipes</h2>
-      <ul class="recipes">
-        <li>
-          <h3>Design tokens</h3>
-          <p>Use a duration variable everywhere. One media query switches all of it off.</p>
-          <div class="code-box">
-<pre><code id="r-tokens">:root {
-  --motion-fast: 150ms;
-  --motion-slow: 400ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-fast: 0ms;
-    --motion-slow: 0ms;
-  }
-}
-.card { transition: transform var(--motion-fast); }</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-tokens">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Safety net for a whole site</h3>
-          <p>A blunt fix for existing sites. Ends animations straight away instead of removing them, so <code>animationend</code> events still fire.</p>
-          <div class="code-box">
-<pre><code id="r-net">@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-net">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Sass mixin</h3>
-          <p>Write <code>@include motion { … }</code> and forget the media query.</p>
-          <div class="code-box">
-<pre><code id="r-sass">@mixin motion {
-  @media (prefers-reduced-motion: no-preference) {
-    @content;
-  }
-}
-
-.card {
-  @include motion {
-    transition: transform 200ms;
-  }
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-sass">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Tailwind</h3>
-          <p>Built in: <code>motion-safe:</code> means no-preference, <code>motion-reduce:</code> means reduce.</p>
-          <div class="code-box">
-<pre><code id="r-tw">&lt;div class="motion-safe:animate-bounce"&gt;…&lt;/div&gt;
-&lt;div class="transition motion-reduce:transition-none
-            hover:-translate-y-1 motion-reduce:hover:translate-y-0"&gt;
-  …
-&lt;/div&gt;</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-tw">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>JavaScript</h3>
-          <p>For carousels, scroll effects and the Web Animations API. Listen for changes: users can switch it while the page is open.</p>
-          <div class="code-box">
-<pre><code id="r-js">const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-function setUp() {
-  carousel.autoplay = !reduceMotion.matches;
-}
-setUp();
-reduceMotion.addEventListener("change", setUp);
-
-// Web Animations API
-el.animate(keyframes, {
-  duration: reduceMotion.matches ? 0 : 300,
-});</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-js">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>React hook</h3>
-          <div class="code-box">
-<pre><code id="r-react">import { useSyncExternalStore } from "react";
-
-const query = "(prefers-reduced-motion: reduce)";
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = matchMedia(query);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => matchMedia(query).matches,
-    () => false,
-  );
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-react">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Animated GIFs</h3>
-          <p>No CSS needed: the browser picks the still image when reduced motion is on.</p>
-          <div class="code-box">
-<pre><code id="r-gif">&lt;picture&gt;
-  &lt;source srcset="still.png"
-          media="(prefers-reduced-motion: reduce)"&gt;
-  &lt;img src="animated.gif" alt="…"&gt;
-&lt;/picture&gt;</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-gif">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Video</h3>
-          <p>Don’t use the <code>autoplay</code> attribute. Start it from script only when motion is OK, and always show controls.</p>
-          <div class="code-box">
-<pre><code id="r-video">&lt;video src="trailer.mp4" muted controls playsinline&gt;&lt;/video&gt;
-
-&lt;script&gt;
-  const ok = matchMedia("(prefers-reduced-motion: no-preference)");
-  if (ok.matches) document.querySelector("video").play();
-&lt;/script&gt;</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-video">Copy</button>
-          </div>
-        </li>
-        <li>
-          <h3>Pause control (2.2.2)</h3>
-          <p>Needed even with motion allowed, for anything that moves longer than 5 seconds. Works without JavaScript.</p>
-          <div class="code-box">
-<pre><code id="r-pause">&lt;label&gt;&lt;input type="checkbox" id="pause"&gt; Pause animations&lt;/label&gt;
-
-body:has(#pause:checked) .carousel,
-body:has(#pause:checked) .ticker {
-  animation-play-state: paused;
-}</code></pre>
-            <button type="button" class="copy-btn" data-copy="r-pause">Copy</button>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="why">
-      <h2 id="why">Why it matters</h2>
-      <p>
-        For people with vestibular disorders, migraines or some cognitive conditions, movement on screen causes dizziness,
-        nausea and headaches. As many as 35% of US adults aged 40 and over have had some vestibular dysfunction
-        (<a href="https://vestibular.org/article/what-is-vestibular/about-vestibular-disorders/">Vestibular Disorders Association</a>).
-        Big movements are the problem: parallax, zooms, slides across the screen, spinning, autoplaying carousels.
-      </p>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">What it asks</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">2.2.2 Pause, Stop, Hide</th><td>A</td><td>Anything that moves on its own for more than 5 seconds can be paused, stopped or hidden. This applies <em>whatever the user’s setting</em>.</td></tr>
-            <tr><th scope="row">2.3.1 Three Flashes or Below Threshold</th><td>A</td><td>Nothing flashes more than three times a second.</td></tr>
-            <tr><th scope="row">2.3.3 Animation from Interactions</th><td>AAA</td><td>Motion caused by the user (hover, scroll, click) can be turned off. Respecting <code>prefers-reduced-motion</code> is the usual way.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="test">
-      <h2 id="test">How to test it</h2>
+    <section aria-labelledby="real-h">
+      <h2 id="real-h">Now try it in a real browser</h2>
       <ol>
-        <li><strong>Turn reduced motion on.</strong> Windows 11: Settings → Accessibility → Visual effects → Animation effects off. macOS: System Settings → Accessibility → Display → Reduce motion. Or without touching system settings: Chrome / Edge DevTools → Rendering → <em>Emulate CSS media feature prefers-reduced-motion</em>. All the steps are on the <a href="cheatsheet.html#reduced-motion">cheat sheet</a>.</li>
-        <li><strong>Reload</strong> and look for anything that still slides, zooms, scrolls on its own or moves on hover.</li>
-        <li><strong>Turn it off again</strong> and find the pause control for everything that moves longer than 5 seconds.</li>
-        <li><strong>Use the checks panel</strong> (Motion tab) from the <a href="index.html#check">workshop page</a>: it lists what’s still animating.</li>
-        <li><strong>Automate</strong>: Playwright’s <code>page.emulateMedia({ reducedMotion: "reduce" })</code> plus <code>document.getAnimations()</code>. See <code>tests/reduced-motion.spec.ts</code>.</li>
+        <li><strong>Turn reduced motion on.</strong> Windows 11: Settings → Accessibility → Visual effects → Animation effects off. macOS: System Settings → Accessibility → Display → Reduce motion. Or Chrome / Edge DevTools → Rendering → <em>Emulate CSS media feature prefers-reduced-motion</em>. More on the <a href="cheatsheet.html#reduced-motion">cheat sheet</a>.</li>
+        <li>Reload a page you work on. Does anything still slide, zoom, scroll on its own or move on hover?</li>
+        <li>Turn it off again. Can you pause everything that moves for longer than 5 seconds?</li>
       </ol>
+      <ul class="pg-summary" aria-live="polite">
+        <li>Reduced motion in your browser right now: <strong data-pref="motion">checking…</strong></li>
+      </ul>
     </section>
   </main>
 
@@ -424,8 +187,7 @@ body:has(#pause:checked) .ticker {
   <script src="assets/prefs.js?v=1"></script>
   <script>window.FTP_NO_UI = true;</script>
   <script src="assets/inspector.js?v=3"></script>
-  <script src="assets/motion-lab.js?v=2"></script>
-  <script src="assets/motion-game.js?v=2"></script>
+  <script src="assets/motion-game.js?v=3"></script>
   <script src="assets/quest-ui.js?v=2"></script>
 </body>
 </html>
